@@ -1,0 +1,9 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Rogat	Tommel	Cora	Andi
+1	Rogat	Wenz	Tout	2	Cora		-8	-8	24	-8
+2	Tommel	Wenz	Spiel	0	Cora		2	2	-6	2
+3	Cora	Solo	Spiel	0	Cora	Cora	2	2	-6	2
+4	Andi	Sauspiel	Schneider	0			2	-2	-2	2
+5	Rogat	Solo	Spiel	3	Cora	Cora	5	5	-15	5
+6	Tommel	Sauspiel	Spiel	4			-5	5	5	-5
+7	Cora	Sauspiel	Schneider	0			2	-2	-2	2
+8	Andi	Wenz	Spiel	0	Cora		-2	-2	6	-2

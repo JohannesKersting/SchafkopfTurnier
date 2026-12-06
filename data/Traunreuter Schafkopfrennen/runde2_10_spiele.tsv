@@ -1,0 +1,9 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Marie	Jojo	Sepp J.	Johannes
+1	Marie	Sauspiel	Spiel	4			5	5	-5	-5
+2	Jojo	Sauspiel	Schwarz	0			-3	3	3	-3
+3	Sepp J.	Sauspiel	Schneider	0			-2	-2	2	2
+4	Johannes	Sauspiel	Schwarz	0			-3	3	3	-3
+5	Marie	Sauspiel	Spiel	0			1	-1	1	-1
+6	Jojo	Sauspiel	Spiel	0			-1	1	1	-1
+7	Sepp J.	Sauspiel	Spiel	0			1	-1	1	-1
+8	Johannes	Wenz	Schneider	2	Jojo		-5	15	-5	-5

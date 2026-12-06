@@ -1,0 +1,9 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Tilo	Lonzo	Maria	Moni
+1	Tilo	Sauspiel	Spiel	3			-4	4	-4	4
+2	Lonzo	Solo	Schwarz	4	Lonzo		-8	24	-8	-8
+3	Maria	Sauspiel	Schneider	7			-9	-9	9	9
+4	Moni	Wenz	Spiel	0	Moni		-2	-2	-2	6
+5	Tilo	Sauspiel	Schwarz	3			6	-6	6	-6
+6	Lonzo	Sauspiel	Spiel	0			-1	1	1	-1
+7	Maria	Sauspiel	Schwarz	4			7	-7	7	-7
+8	Moni	Solo	Spiel	0	Moni	Moni	-2	-2	-2	6

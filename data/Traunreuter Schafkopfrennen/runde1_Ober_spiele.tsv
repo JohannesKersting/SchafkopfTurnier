@@ -1,0 +1,9 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Uli	Gitta	Andi	Rogat
+1	Uli	Sauspiel	Spiel	0			1	-1	1	-1
+2	Gitta	Solo	Spiel	0	Gitta	Gitta	-2	6	-2	-2
+3	Andi	Wenz	Spiel	0	Gitta		2	-6	2	2
+4	Rogat	Sauspiel	Spiel	0			-1	1	-1	1
+5	Uli	Sauspiel	Spiel	0			1	-1	1	-1
+6	Gitta	Sauspiel	Spiel	0			-1	1	-1	1
+7	Andi	Sauspiel	Spiel	0			-1	1	-1	1
+8	Rogat	Sauspiel	Spiel	0			1	-1	1	-1

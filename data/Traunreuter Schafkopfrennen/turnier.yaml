@@ -1,0 +1,44 @@
+name: Traunreuter Schafkopfrennen
+runden: 2
+spiele_pro_runde: 8
+startpunkte: 100
+tische:
+- Ober
+- Unter
+- Sau
+- König
+- '10'
+spieler:
+- Marie
+- Sepp J.
+- Johannes
+- Jojo
+- Rogat
+- Tommel
+- Andi
+- Tilo
+- Lonzo
+- Gitta
+- Achim
+- Moni
+- Sepp Senj.
+- Jonas
+- Cora
+- Schorsch
+- Tessa
+- Benni
+- Franzl
+- Toni
+- Wolfgang
+- Maria
+- Stefan
+- Uli
+tarife:
+  sauspiel: 1
+  solo: 2
+  schneider: 1
+  laufende: 1
+  tout: 2
+  sie: 4
+zusammenwerfen_erlaubt: false
+basis_url: http://192.168.0.205:8050

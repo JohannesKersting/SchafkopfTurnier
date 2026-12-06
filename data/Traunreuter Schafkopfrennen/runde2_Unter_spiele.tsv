@@ -1,0 +1,9 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Achim	Gitta	Lonzo	Moni
+1	Achim	Sauspiel	Schwarz	7			-10	10	-10	10
+2	Gitta	Solo	Schneider	3	Gitta		-6	18	-6	-6
+3	Lonzo	Solo	Schneider	3	Gitta		6	-18	6	6
+4	Moni	Solo	Spiel	3	Gitta		-5	15	-5	-5
+5	Achim	Solo	Sie	8	Achim		120	-40	-40	-40
+6	Gitta	Wenz	Spiel	0	Moni		-2	-2	-2	6
+7	Lonzo	Solo	Spiel	3	Gitta		-5	15	-5	-5
+8	Moni	Sauspiel	Schneider	3			5	5	-5	-5

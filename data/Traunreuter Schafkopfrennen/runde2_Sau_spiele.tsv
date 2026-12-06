@@ -1,0 +1,9 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Uli	Maria	Tessa	Toni
+1	Uli	Solo	Tout	4	Uli		36	-12	-12	-12
+2	Maria	Sauspiel	Spiel	0			-1	-1	1	1
+3	Tessa	Sauspiel	Spiel	0			-1	-1	1	1
+4	Toni	Sauspiel	Spiel	0			-1	1	-1	1
+5	Uli	Sauspiel	Schwarz	4			-7	-7	7	7
+6	Maria	Wenz	Schneider	2	Uli		-15	5	5	5
+7	Tessa	Solo	Spiel	0	Maria		-2	6	-2	-2
+8	Toni	Sauspiel	Spiel	0			1	-1	-1	1

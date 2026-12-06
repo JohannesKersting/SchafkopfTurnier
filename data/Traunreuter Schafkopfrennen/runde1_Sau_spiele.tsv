@@ -1,0 +1,9 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Stefan	Wolfgang	Tessa	Franzl
+1	Stefan	Sauspiel	Spiel	3			4	4	-4	-4
+2	Wolfgang	Sauspiel	Schwarz	6			-9	-9	9	9
+3	Tessa	Solo	Schneider	6	Tessa		-9	-9	27	-9
+4	Franzl	Solo	Schneider	3	Stefan		-18	6	6	6
+5	Stefan	Wenz	Spiel	2	Tessa		-4	-4	12	-4
+6	Wolfgang	Solo	Spiel	0	Wolfgang		-2	6	-2	-2
+7	Tessa	Solo	Spiel	4	Tessa	Tessa	-6	-6	18	-6
+8	Franzl	Solo	Spiel	0	Tessa		-2	-2	6	-2

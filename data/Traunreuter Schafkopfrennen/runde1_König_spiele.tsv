@@ -1,0 +1,9 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Jonas	Tommel	Cora	Schorsch
+1	Jonas	Sauspiel	Schwarz	0			3	3	-3	-3
+2	Tommel	Wenz	Spiel	2	Cora		-4	-4	12	-4
+3	Cora	Sauspiel	Schneider	0			-2	2	2	-2
+4	Schorsch	Sauspiel	Schwarz	0			3	-3	-3	3
+5	Jonas	Solo	Spiel	3	Schorsch		5	5	5	-15
+6	Tommel	Wenz	Spiel	3	Cora		-5	-5	15	-5
+7	Cora	Sauspiel	Schneider	4			-6	6	6	-6
+8	Schorsch	Solo	Schneider	0	Schorsch		3	3	3	-9
