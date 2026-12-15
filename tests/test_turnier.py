@@ -139,3 +139,12 @@ def test_verlauf_einzelne_und_alle_runden(turnier):
     assert alle["C"][-1] == (3, 130, 1, 3)
     assert alle["E"] == [(3, 100, 2, 0), (4, 90, 2, 1)]
 
+
+def test_datenstand_aendert_sich_mit_dateien(turnier):
+    vorher = turnier.datenstand()
+    assert turnier.datenstand() == vorher
+    tr = turnier.tisch_anlegen(1, "Ober", ["A", "B", "C", "D"])
+    nach_anlegen = turnier.datenstand()
+    assert nach_anlegen != vorher
+    turnier.spiel_eintragen(tr, ["A", "B"], wertung.SAUSPIEL)
+    assert turnier.datenstand() != nach_anlegen

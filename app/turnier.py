@@ -158,6 +158,18 @@ class Turnier:
         return _gecacht(self.tisch_datei(runde, tisch, "spiele"),
                         lambda pfad: _spiele_lesen(pfad, runde, tisch))
 
+    def datenstand(self) -> str:
+        """Kennung des aktuellen Stands aller Dateien des Turniers (auch QR-Codes). Ändert sich, sobald
+        irgendeine Datei geschrieben, von Hand bearbeitet oder gelöscht wird."""
+        eintraege = []
+        for ordner in (self.pfad, os.path.join(self.pfad, "qr")):
+            try:
+                with os.scandir(ordner) as dateien:
+                    eintraege += [(d.path, d.stat().st_mtime_ns, d.stat().st_size) for d in dateien if d.is_file()]
+            except FileNotFoundError:
+                pass
+        return str(hash(tuple(sorted(eintraege))))
+
     def runde_beendet(self, tischrunde: Tischrunde) -> bool:
         return len(tischrunde.spiele) >= self.spiele_pro_runde
 

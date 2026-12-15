@@ -205,10 +205,26 @@ h1, h2, h3, h4, h5, .titel {
   font-size: 1.25rem;
 }
 
+/* Aktiver Reiter der Turnierseite: gesetzt über data-turnier-tab am <html>, siehe assets/turnierseite.js */
+html[data-turnier-tab="rangliste"] .turnier-reiter .nav-link[data-tab="rangliste"],
+html[data-turnier-tab="verlauf"] .turnier-reiter .nav-link[data-tab="verlauf"],
+html[data-turnier-tab="highlights"] .turnier-reiter .nav-link[data-tab="highlights"],
+html[data-turnier-tab="tische"] .turnier-reiter .nav-link[data-tab="tische"],
 .nav-tabs .nav-link.active {
   color: var(--sk-tinte);
   background: var(--sk-karte);
   border-color: var(--sk-rand) var(--sk-rand) var(--sk-karte);
+}
+
+.turnier-tab {
+  display: none;
+}
+
+html[data-turnier-tab="rangliste"] .turnier-tab[data-tab="rangliste"],
+html[data-turnier-tab="verlauf"] .turnier-tab[data-tab="verlauf"],
+html[data-turnier-tab="highlights"] .turnier-tab[data-tab="highlights"],
+html[data-turnier-tab="tische"] .turnier-tab[data-tab="tische"] {
+  display: block;
 }
 
 .table {
@@ -302,7 +318,7 @@ h1, h2, h3, h4, h5, .titel {
 }
 
 /* Tischkarten: vorne Punktestand, hinten QR-Code. Die Vorderseite bestimmt die Höhe.
-   Umgedreht wird über eine Regel, die assets/tischkarten.js je Karte erzeugt. */
+   Umgedreht wird über eine Regel, die assets/turnierseite.js je Karte erzeugt. */
 .tisch-karte {
   height: 100%;
   perspective: 1200px;

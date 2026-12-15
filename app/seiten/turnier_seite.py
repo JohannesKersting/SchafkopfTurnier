@@ -5,7 +5,8 @@ from urllib.parse import quote
 
 import dash_bootstrap_components as dbc
 import plotly.graph_objects as go
-from dash import html, dcc, Input, Output, State, callback
+from dash import html, dcc, Input, Output, State, callback, clientside_callback, ctx, no_update
+from dash.exceptions import PreventUpdate
 
 import auswertung
 import highlights
@@ -14,29 +15,38 @@ from seiten import deko
 from turnier import Turnier
 
 AKTUALISIERUNG_MS = 5000
+TABS = [("rangliste", "Rangliste"), ("verlauf", "Verlauf"), ("highlights", "Highlights"), ("tische", "Tische")]
 
 
 def layout(turnier: Turnier):
+    # Eigene Reiter statt dbc.Tabs: Dort ist der aktive Tab eine Dash-Property, und jeder Wechsel ließ React den
+    # Inhalt aller Tabs neu durchgehen. Hier schaltet assets/turnierseite.js per CSS um (data-turnier-tab am
+    # <html>) und meldet den Tab nur an den Store "turnier-tab", damit der Server weiß, was er zeichnen soll.
+    reiter = html.Ul([html.Li(html.A(label, href="#", className="nav-link", **{"data-tab": tab}), className="nav-item")
+                      for tab, label in TABS], className="nav nav-tabs turnier-reiter")
+    inhalte = {
+        "rangliste": html.Div(id="turnier-rangliste", className="mt-3"),
+        "verlauf": html.Div([
+            dbc.RadioItems(id="turnier-verlauf_runde", inline=True, value=1, className="mt-3",
+                           options=[{"label": f"Runde {r}", "value": r} for r in range(1, turnier.runden + 1)] +
+                                   ([{"label": "Alle Runden", "value": auswertung.ALLE_RUNDEN}]
+                                    if turnier.runden > 1 else [])),
+            dcc.Graph(id="turnier-verlauf", style={"height": "75vh"}),
+        ]),
+        "highlights": html.Div(id="turnier-highlights", className="mt-3"),
+        "tische": html.Div([
+            dbc.Switch(id="turnier-qr_anzeigen", label="Alle QR-Codes anzeigen", value=False, className="my-3"),
+            html.Div(id="turnier-tische"),
+        ]),
+    }
     return dbc.Container([
         deko.titel(turnier.name),
         dcc.Store(id="turnier-name", data=turnier.name),
+        dcc.Store(id="turnier-stand"),
+        dcc.Store(id="turnier-tab"),
         dcc.Interval(id="turnier-intervall", interval=AKTUALISIERUNG_MS),
-        dbc.Tabs([
-            dbc.Tab(html.Div(id="turnier-rangliste", className="mt-3"), label="Rangliste", tab_id="rangliste"),
-            dbc.Tab(html.Div([
-                dbc.RadioItems(id="turnier-verlauf_runde", inline=True, value=1, className="mt-3",
-                               options=[{"label": f"Runde {r}", "value": r}
-                                        for r in range(1, turnier.runden + 1)] +
-                                       ([{"label": "Alle Runden", "value": auswertung.ALLE_RUNDEN}]
-                                        if turnier.runden > 1 else [])),
-                dcc.Graph(id="turnier-verlauf", style={"height": "75vh"}),
-            ]), label="Verlauf", tab_id="verlauf"),
-            dbc.Tab(html.Div(id="turnier-highlights", className="mt-3"), label="Highlights", tab_id="highlights"),
-            dbc.Tab(html.Div([
-                dbc.Switch(id="turnier-qr_anzeigen", label="Alle QR-Codes anzeigen", value=False, className="my-3"),
-                html.Div(id="turnier-tische"),
-            ]), label="Tische", tab_id="tische"),
-        ], id="turnier-tabs", active_tab="rangliste", persistence=True),
+        reiter,
+        html.Div([html.Div(inhalte[tab], className="turnier-tab", **{"data-tab": tab}) for tab, _ in TABS]),
     ], fluid=True)
 
 
@@ -176,7 +186,7 @@ def qr_rueckseite(turnier: Turnier, tisch: str, runde: int):
 
 def tisch_uebersicht(turnier: Turnier):
     """Eine Karte pro Tisch und Runde, vorne der Punktestand, hinten der QR-Code dieser Runde.
-    Umgedreht werden die Karten im Browser (assets/tischkarten.js) anhand von data-karte."""
+    Umgedreht werden die Karten im Browser (assets/turnierseite.js) anhand von data-karte."""
     abschnitte = []
     for runde in range(1, turnier.runden + 1):
         karten = []
@@ -238,10 +248,38 @@ def highlights_karten(turnier: Turnier):
     Output("turnier-verlauf", "figure"),
     Output("turnier-tische", "children"),
     Output("turnier-highlights", "children"),
+    Output("turnier-stand", "data"),
     Input("turnier-intervall", "n_intervals"),
     Input("turnier-verlauf_runde", "value"),
+    Input("turnier-tab", "data"),
     State("turnier-name", "data"),
+    State("turnier-stand", "data"),
 )
-def aktualisieren(_, runde, name):
+def aktualisieren(_, runde, tab, name, staende):
+    """Baut nur den sichtbaren Tab neu, und nur, wenn er noch nie oder mit einem älteren Datenstand gezeichnet
+    wurde. Ein Tabwechsel auf einen aktuellen Tab ist so ein reines Umschalten im Browser. Alle Tabs bei jedem
+    Intervall neu zu bauen, hielt den Browser bei großen Turnieren dauerhaft beschäftigt."""
     turnier = Turnier.laden(name)
-    return rangliste_tabelle(turnier), verlauf_grafik(turnier, runde), tisch_uebersicht(turnier), highlights_karten(turnier)
+    stand = turnier.datenstand()
+    staende = staende or {}
+    if not tab:
+        raise PreventUpdate  # Der Browser hat den gemerkten Tab noch nicht gemeldet
+    if ctx.triggered_id == "turnier-verlauf_runde":
+        tab = "verlauf"  # Andere Runde gewählt: Grafik muss neu, auch wenn sich keine Datei geändert hat
+    elif staende.get(tab) == stand:
+        raise PreventUpdate
+    return (
+        rangliste_tabelle(turnier) if tab == "rangliste" else no_update,
+        verlauf_grafik(turnier, runde) if tab == "verlauf" else no_update,
+        tisch_uebersicht(turnier) if tab == "tische" else no_update,
+        highlights_karten(turnier) if tab == "highlights" else no_update,
+        {**staende, tab: stand},
+    )
+
+
+# Beim Laden der Seite den zuletzt gewählten Tab melden (merkt sich assets/turnierseite.js im Browser).
+clientside_callback(
+    """function(_) { return window.turnierseite.tabSetzen(); }""",
+    Output("turnier-tab", "data"),
+    Input("turnier-name", "data"),
+)
