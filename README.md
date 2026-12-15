@@ -19,8 +19,11 @@ sich das anpassen.
 | URL | Inhalt |
 | --- | --- |
 | `/admin` | Turniere anlegen, QR-Codes neu erzeugen und drucken, Cache leeren |
-| `/<Turnier>` | Bildschirmansicht: Rangliste, Punkteverlauf, Tische |
-| `/<Turnier>/<Tisch>` | Handyansicht für einen Tisch, erreichbar über den QR-Code |
+| `/<Turnier>` | Bildschirmansicht: Rangliste, Punkteverlauf, Tische (Karte antippen zeigt ihren QR-Code) |
+| `/<Turnier>/<Tisch>/<Runde>` | Handyansicht für einen Tisch in einer Runde, erreichbar über den QR-Code |
+
+Jeder Tisch hat pro Runde einen eigenen QR-Code. Die Druckseite (`qr/alle.html`) hat einen Zettel pro Tisch
+mit den Codes aller Runden, zum Aufkleben auf den Tisch.
 
 ## Wertung
 
@@ -38,7 +41,8 @@ Die Faktoren (Standard 2 und 4) werden beim Erstellen des Turniers festgelegt. E
 ```
 data/<Turnier>/
   turnier.yaml                 # Konfiguration, darf von Hand bearbeitet werden
-  qr/<Tisch>.png, qr/alle.html # QR-Codes zum Ausdrucken
+  qr/<Tisch>_runde<N>.png      # QR-Code je Tisch und Runde
+  qr/alle.html                 # Druckseite, ein Zettel pro Tisch
   runde1_<Tisch>_spiele.tsv    # ein Spiel pro Zeile, Punkteänderung je Spieler
   runde1_<Tisch>_punkte.tsv    # laufender Punktestand, wird aus der Spiele-Datei erzeugt
 ```
@@ -46,8 +50,8 @@ data/<Turnier>/
 **Korrekturen:** In `runde<N>_<Tisch>_spiele.tsv` die betroffene Zeile ändern oder löschen. Die Rangliste
 übernimmt das sofort. Die Punkte-Datei wird erst beim nächsten Eintrag an diesem Tisch neu erzeugt.
 
-Die Runde eines Tisches ist die höchste Runde, für die eine Spiele-Datei existiert. Einen Tisch zurücksetzen
-heißt also, seine beiden Dateien dieser Runde zu löschen.
+Einen Tisch in einer Runde zurücksetzen heißt, seine beiden Dateien dieser Runde zu löschen. Danach zeigt
+sein QR-Code wieder die Sitzplatz-Auswahl.
 
 ## Tests
 

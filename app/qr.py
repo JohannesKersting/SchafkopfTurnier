@@ -29,12 +29,12 @@ def lokale_basis_url() -> str:
     return f"http://{ip}:{einstellungen.PORT}"
 
 
-def tisch_url(basis_url: str, turnier: str, tisch: str) -> str:
-    return f"{basis_url.rstrip('/')}/{quote(turnier)}/{quote(tisch)}"
+def tisch_url(basis_url: str, turnier: str, tisch: str, runde: int) -> str:
+    return f"{basis_url.rstrip('/')}/{quote(turnier)}/{quote(tisch)}/{runde}"
 
 
-def qr_dateiname(tisch: str) -> str:
-    return f"{tisch}.png"
+def qr_dateiname(tisch: str, runde: int) -> str:
+    return f"{tisch}_runde{runde}.png"
 
 
 def _schrift(groesse: int):
@@ -58,22 +58,37 @@ def _qr_bild(url: str, beschriftung: str) -> Image.Image:
 
 
 def qr_codes_erzeugen(turnier: Turnier) -> str:
-    """Schreibt ein PNG pro Tisch und eine Druckseite alle.html in <turnier>/qr/."""
+    """Schreibt ein PNG pro Tisch und Runde und eine Druckseite alle.html in <turnier>/qr/.
+    Auf der Druckseite hat jeder Tisch einen eigenen Zettel mit den Codes aller Runden."""
     ordner = os.path.join(turnier.pfad, QR_ORDNER)
     os.makedirs(ordner, exist_ok=True)
-    karten = []
+    erzeugt = set()
+    zettel = []
     for tisch in turnier.tische:
-        url = tisch_url(turnier.basis_url, turnier.name, tisch)
-        _qr_bild(url, tisch).save(os.path.join(ordner, qr_dateiname(tisch)))
-        karten.append(f'<figure><img src="{quote(qr_dateiname(tisch))}"><figcaption>'
-                      f'{html.escape(turnier.name)}<br><small>{html.escape(url)}</small></figcaption></figure>')
+        codes = []
+        for runde in range(1, turnier.runden + 1):
+            datei = qr_dateiname(tisch, runde)
+            _qr_bild(tisch_url(turnier.basis_url, turnier.name, tisch, runde), f"{tisch} · Runde {runde}").save(
+                os.path.join(ordner, datei))
+            erzeugt.add(datei)
+            codes.append(f'<figure><img src="{quote(datei)}"></figure>')
+        zettel.append(f'<section><h1>Tisch {html.escape(tisch)}</h1><div class="codes">{"".join(codes)}</div>'
+                      f'<p>{html.escape(turnier.name)}</p></section>')
+    # Codes von gelöschten Tischen oder Runden (und alte Codes ohne Runde) aufräumen
+    for datei in os.listdir(ordner):
+        if datei.endswith(".png") and datei not in erzeugt:
+            os.remove(os.path.join(ordner, datei))
     with open(os.path.join(ordner, "alle.html"), "w", encoding="utf-8") as f:
         f.write(f"""<!doctype html><meta charset="utf-8"><title>QR-Codes {html.escape(turnier.name)}</title>
 <style>
-  body {{ font-family: sans-serif; display: flex; flex-wrap: wrap; gap: 1cm; }}
-  figure {{ margin: 0; width: 8cm; text-align: center; break-inside: avoid; }}
+  body {{ font-family: sans-serif; margin: 0; }}
+  section {{ break-inside: avoid; border: 1px dashed #999; padding: 0.5cm; margin: 0 0 1cm; text-align: center; }}
+  h1 {{ margin: 0 0 0.3cm; font-size: 1.6rem; }}
+  p {{ margin: 0.3cm 0 0; color: #555; }}
+  .codes {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5cm; }}
+  figure {{ margin: 0; width: 5.5cm; }}
   img {{ width: 100%; }}
 </style>
-{''.join(karten)}
+{''.join(zettel)}
 """)
     return ordner

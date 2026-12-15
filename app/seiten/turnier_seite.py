@@ -33,7 +33,7 @@ def layout(turnier: Turnier):
             ]), label="Verlauf", tab_id="verlauf"),
             dbc.Tab(html.Div(id="turnier-highlights", className="mt-3"), label="Highlights", tab_id="highlights"),
             dbc.Tab(html.Div([
-                dbc.Switch(id="turnier-qr_anzeigen", label="QR-Codes anzeigen", value=False, className="my-3"),
+                dbc.Switch(id="turnier-qr_anzeigen", label="Alle QR-Codes anzeigen", value=False, className="my-3"),
                 html.Div(id="turnier-tische"),
             ]), label="Tische", tab_id="tische"),
         ], id="turnier-tabs", active_tab="rangliste", persistence=True),
@@ -164,23 +164,19 @@ def karten_spalte(karte):
     return dbc.Col(karte, xs=12, sm=6, lg=4, xl=3, className="mb-3")
 
 
-def qr_uebersicht(turnier: Turnier):
-    """Die QR-Codes gelten für alle Runden, daher nur ein Abschnitt."""
-    karten = []
-    for tisch in turnier.tische:
-        pfad = os.path.join(turnier.pfad, qr.QR_ORDNER, qr.qr_dateiname(tisch))
-        if os.path.exists(pfad):
-            # Änderungszeit als Parameter, damit neu erzeugte Codes nicht aus dem Browser-Cache kommen
-            src = f"/_qr/{quote(turnier.name)}/{quote(qr.qr_dateiname(tisch))}?v={os.stat(pfad).st_mtime_ns}"
-            inhalt = html.Img(src=src, className="img-fluid")
-        else:
-            inhalt = [html.H5(tisch), html.P("QR-Code fehlt, bitte im Admin erzeugen.", className="text-muted")]
-        # Das PNG enthält den Tischnamen schon
-        karten.append(karten_spalte(dbc.Card(dbc.CardBody(inhalt), className="text-center")))
-    return dbc.Row(karten)
+def qr_rueckseite(turnier: Turnier, tisch: str, runde: int):
+    pfad = os.path.join(turnier.pfad, qr.QR_ORDNER, qr.qr_dateiname(tisch, runde))
+    if not os.path.exists(pfad):
+        return [html.H5(tisch, className="karten-titel"),
+                html.P("QR-Code fehlt, bitte im Admin erzeugen.", className="text-muted mt-2")]
+    # Änderungszeit als Parameter, damit neu erzeugte Codes nicht aus dem Browser-Cache kommen
+    src = f"/_qr/{quote(turnier.name)}/{quote(qr.qr_dateiname(tisch, runde))}?v={os.stat(pfad).st_mtime_ns}"
+    return [html.Img(src=src, className="tisch-qr")]  # Das PNG enthält Tisch und Runde schon
 
 
 def tisch_uebersicht(turnier: Turnier):
+    """Eine Karte pro Tisch und Runde, vorne der Punktestand, hinten der QR-Code dieser Runde.
+    Umgedreht werden die Karten im Browser (assets/tischkarten.js) anhand von data-karte."""
     abschnitte = []
     for runde in range(1, turnier.runden + 1):
         karten = []
@@ -195,13 +191,19 @@ def tisch_uebersicht(turnier: Turnier):
                                   className="d-flex justify-content-between") for n in tr.spieler]
             else:
                 fortschritt = "nicht angelegt"
-                zeilen = [html.Li(" ") for _ in range(4)]
-            karten.append(karten_spalte(spielkarte(deko.farbe(i), [
-                html.H5(html.A(tisch, href=f"/{quote(turnier.name)}/{quote(tisch)}",
+                zeilen = [html.Li(" ") for _ in range(4)]
+            vorne = spielkarte(deko.farbe(i), [
+                html.H5(html.A(tisch, href=f"/{quote(turnier.name)}/{quote(tisch)}/{runde}",
                                className="text-reset text-decoration-none"), className="karten-titel"),
                 html.Small(fortschritt, className="text-muted"),
                 html.Ul(zeilen, className="list-unstyled mb-0 mt-2"),
-            ])))
+            ], className="vorderseite")
+            hinten = spielkarte(deko.farbe(i), qr_rueckseite(turnier, tisch, runde), className="rueckseite")
+            # Tisch- und Turniernamen enthalten kein '/', der Schlüssel ist also eindeutig
+            karten.append(karten_spalte(html.Div(
+                html.Div([vorne, hinten], className="tisch-karte-innen"),
+                className="tisch-karte", **{"data-karte": f"{turnier.name}/{runde}/{tisch}"},
+            )))
         abschnitte += [html.H3(f"Runde {runde}", className="h4"), dbc.Row(karten)]
     return abschnitte
 
@@ -238,10 +240,8 @@ def highlights_karten(turnier: Turnier):
     Output("turnier-highlights", "children"),
     Input("turnier-intervall", "n_intervals"),
     Input("turnier-verlauf_runde", "value"),
-    Input("turnier-qr_anzeigen", "value"),
     State("turnier-name", "data"),
 )
-def aktualisieren(_, runde, qr_anzeigen, name):
+def aktualisieren(_, runde, name):
     turnier = Turnier.laden(name)
-    tische = qr_uebersicht(turnier) if qr_anzeigen else tisch_uebersicht(turnier)
-    return rangliste_tabelle(turnier), verlauf_grafik(turnier, runde), tische, highlights_karten(turnier)
+    return rangliste_tabelle(turnier), verlauf_grafik(turnier, runde), tisch_uebersicht(turnier), highlights_karten(turnier)

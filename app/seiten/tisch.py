@@ -1,4 +1,5 @@
-"""Tischansicht fürs Handy: Spieler zuordnen, Spiele eintragen.
+"""Tischansicht fürs Handy: Spieler zuordnen, Spiele eintragen. Jede Runde eines Tisches hat ihre
+eigene URL (und ihren eigenen QR-Code), die Runde steht also von Anfang an fest.
 
 Alle Buttons haben die ID {"type": "tisch-btn", "aktion": ..., "wert": ...} und landen in einem
 Callback, der den UI-Zustand (dcc.Store) bzw. die Dateien ändert und die Ansicht neu aufbaut."""
@@ -15,13 +16,11 @@ from turnier import Turnier, TurnierFehler
 RASTER_REIHENFOLGE = [0, 1, 3, 2]
 
 
-def layout(turnier: Turnier, tisch: str):
-    if tisch not in turnier.tische:
-        return dbc.Container(dbc.Alert(f"Tisch '{tisch}' gibt es in {turnier.name} nicht.", color="danger"))
-    ui = {"turnier": turnier.name, "tisch": tisch}
+def layout(turnier: Turnier, tisch: str, runde: int):
+    ui = {"turnier": turnier.name, "tisch": tisch, "runde": runde}
     inhalt = ansicht(turnier, ui)
     return dbc.Container([
-        deko.titel(f"Tisch {tisch}", turnier.name),
+        deko.titel(f"Tisch {tisch}", f"{turnier.name} · Runde {runde}"),
         dcc.Store(id="tisch-ui", data=ui),
         dcc.Store(id="tisch-verlauf-scroll"),
         html.Div(id="tisch-inhalt", children=inhalt),
@@ -50,17 +49,14 @@ def kachel(inhalt, sitz: int, ausgewaehlt=False, **kwargs):
 
 def ansicht(turnier: Turnier, ui: dict, meldung=None, farbe="danger"):
     """Baut die Ansicht aus Dateien + UI-Zustand. Merkt sich in `ui`, welchen Stand der Benutzer sieht."""
-    tisch = ui["tisch"]
-    runde = turnier.aktuelle_runde(tisch)
-    tr = turnier.tischrunde(runde, tisch) if runde else None
-    ui["runde"] = runde
+    tr = turnier.tischrunde(ui["runde"], ui["tisch"])
     ui["gesehen"] = len(tr.spiele) if tr else 0
 
     # Schwebt unten über dem Inhalt, damit nichts verrutscht. Fehler bleiben, bis man sie wegklickt.
     teile = [dbc.Alert(meldung, color=farbe, dismissable=True, className="py-2 meldung",
                        duration=None if farbe == "danger" else 2500)] if meldung else []
-    if not tr or ui.get("setup_runde"):
-        teile += setup_ansicht(turnier, ui.get("setup_runde") or 1, zurueck=bool(tr))
+    if not tr:
+        teile += setup_ansicht(turnier, ui["runde"])
     elif ui.get("phase") == "verlauf":
         teile += verlauf_ansicht(turnier, tr)
     elif turnier.runde_beendet(tr):
@@ -75,7 +71,7 @@ def freie_spieler(turnier: Turnier, runde: int) -> list[str]:
     return [s for s in turnier.spieler if s not in belegt]
 
 
-def setup_ansicht(turnier: Turnier, runde: int, zurueck: bool):
+def setup_ansicht(turnier: Turnier, runde: int):
     frei = freie_spieler(turnier, runde)
     sitze = [
         kachel([
@@ -90,10 +86,7 @@ def setup_ansicht(turnier: Turnier, runde: int, zurueck: bool):
         html.P("Plätze im Uhrzeigersinn, oben links beginnt.", className="text-center small text-muted"),
         dcc.Store(id="tisch-frei", data=frei),
         raster(sitze),
-        html.Div([
-            btn("Tisch starten", "anlegen", runde, color="primary", size="lg", className="w-100"),
-            btn("Zurück", "zurueck", color="secondary", outline=True, className="w-100 mt-2") if zurueck else None,
-        ], className="mt-3"),
+        btn("Tisch starten", "anlegen", color="primary", size="lg", className="w-100 mt-3"),
     ]
 
 
@@ -227,9 +220,7 @@ def ende_ansicht(turnier: Turnier, tr, ui: dict):
         html.P(f"Runde {tr.runde} beendet", className="text-center fw-bold"),
         punkte_kacheln(turnier, tr, ui, klickbar=False, geber=None),
         html.Div([
-            html.P("Turnier beendet. Danke fürs Spielen!", className="text-center mt-3") if letzte else
-            btn(f"Runde {tr.runde + 1} starten", "naechste_runde", tr.runde + 1, color="primary", size="lg",
-                className="w-100 mt-3"),
+            html.P("Turnier beendet. Danke fürs Spielen!", className="text-center mt-3") if letzte else None,
             verlauf_knopf(),
             btn("Letztes Spiel rückgängig", "frage", "rueckgaengig", color="link", size="sm",
                 className="w-100 mt-2 text-muted"),
@@ -322,7 +313,7 @@ def aktion(_, sitze, ui):
         elif aktion == "anlegen":
             # ALL liefert die Dropdowns in DOM-Reihenfolge (Raster), nicht in Sitzreihenfolge.
             sitze = [s["value"] for s in sorted(ctx.states_list[0], key=lambda s: s["id"]["index"])]
-            turnier.tisch_anlegen(wert, ui["tisch"], sitze)
+            turnier.tisch_anlegen(ui["runde"], ui["tisch"], sitze)
             ui = zuruecksetzen(ui)
         elif aktion == "kachel":
             auswahl = ui.get("auswahl", [])
@@ -346,10 +337,6 @@ def aktion(_, sitze, ui):
             ui.update(phase="frage", frage=wert)
         elif aktion == "abbrechen":
             ui["phase"] = "start"
-        elif aktion == "naechste_runde":
-            ui = {**zuruecksetzen(ui), "setup_runde": wert}
-        elif aktion == "zurueck":
-            ui = zuruecksetzen(ui)
     except TurnierFehler as e:
         meldung, ui = str(e), zuruecksetzen(ui)
 
@@ -375,7 +362,7 @@ def sie_gekoppelt(ui: dict, geaendert: str) -> None:
 def aktuellen_stand_pruefen(turnier: Turnier, ui: dict):
     """Verhindert, dass ein doppelt abgeschicktes oder veraltetes Formular etwas einträgt."""
     tr = turnier.tischrunde(ui["runde"], ui["tisch"])
-    if not tr or turnier.aktuelle_runde(ui["tisch"]) != ui["runde"] or len(tr.spiele) != ui["gesehen"]:
+    if not tr or len(tr.spiele) != ui["gesehen"]:
         raise TurnierFehler("Der Tisch wurde inzwischen verändert. Die Ansicht ist jetzt aktualisiert.")
     return tr
 

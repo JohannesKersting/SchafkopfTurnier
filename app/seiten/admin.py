@@ -55,8 +55,10 @@ def turnier_eintraege():
         eintraege.append(dbc.ListGroupItem([
             html.Div(dcc.Link(html.Strong(name), href=f"/{quote(name)}")),
             html.Small(str(turnier), className="text-muted d-block"),
-            html.Div([html.A(tisch, href=f"/{quote(name)}/{quote(tisch)}", className="me-2")
-                      for tisch in turnier.tische], className="small"),
+            html.Div([html.Span([f"{tisch}: "] + [
+                html.A(runde, href=f"/{quote(name)}/{quote(tisch)}/{runde}", className="me-1")
+                for runde in range(1, turnier.runden + 1)], className="me-3 text-nowrap")
+                for tisch in turnier.tische], className="small"),
             html.Div([
                 dbc.Button("QR-Codes neu erzeugen", id={"type": "admin-qr", "turnier": name},
                            size="sm", color="secondary", outline=True, className="me-2 mt-2"),

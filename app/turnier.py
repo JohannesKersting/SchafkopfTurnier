@@ -158,11 +158,6 @@ class Turnier:
         return _gecacht(self.tisch_datei(runde, tisch, "spiele"),
                         lambda pfad: _spiele_lesen(pfad, runde, tisch))
 
-    def aktuelle_runde(self, tisch: str) -> int:
-        """Höchste Runde, für die der Tisch angelegt ist. 0, wenn noch nie."""
-        return max((r for r in range(1, self.runden + 1)
-                    if os.path.exists(self.tisch_datei(r, tisch, "spiele"))), default=0)
-
     def runde_beendet(self, tischrunde: Tischrunde) -> bool:
         return len(tischrunde.spiele) >= self.spiele_pro_runde
 

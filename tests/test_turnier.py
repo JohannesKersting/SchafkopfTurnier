@@ -42,8 +42,7 @@ def test_spieler_nur_an_einem_tisch(turnier):
     with pytest.raises(t.TurnierFehler, match="bereits angelegt"):
         turnier.tisch_anlegen(1, "Ober", ["E", "F", "G", "H"])
     turnier.tisch_anlegen(2, "Unter", ["D", "E", "F", "G"])
-    assert turnier.aktuelle_runde("Unter") == 2
-    assert turnier.aktuelle_runde("Ober") == 1
+    assert turnier.tischrunde(2, "Unter").spieler == ["D", "E", "F", "G"]
 
 
 def test_spiele_eintragen_und_dateien(turnier):
@@ -139,3 +138,4 @@ def test_verlauf_einzelne_und_alle_runden(turnier):
     # C hat Runde 2 noch nicht begonnen, E war in Runde 1 nicht dabei
     assert alle["C"][-1] == (3, 130, 1, 3)
     assert alle["E"] == [(3, 100, 2, 0), (4, 90, 2, 1)]
+

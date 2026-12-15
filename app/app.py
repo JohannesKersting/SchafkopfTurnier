@@ -39,7 +39,7 @@ def nicht_gefunden(text):
 @callback(Output("seite", "children"), Input("url", "pathname"))
 def seite_anzeigen(pfad):
     """Eigenes Routing statt Dash Pages, damit Turnier- und Tischnamen mit Umlauten,
-    Leerzeichen oder Emojis sauber aus der URL dekodiert werden."""
+    Leerzeichen oder Emojis sauber aus der URL dekodiert werden. Tischseiten: /<Turnier>/<Tisch>/<Runde>."""
     teile = [unquote(teil) for teil in (pfad or "/").strip("/").split("/") if teil]
     if not teile:
         return startseite()
@@ -50,8 +50,12 @@ def seite_anzeigen(pfad):
         return nicht_gefunden(f"Turnier '{teile[0]}' nicht gefunden.")
     if len(teile) == 1:
         return turnier_seite.layout(turnier)
-    if len(teile) == 2:
-        return tisch.layout(turnier, teile[1])
+    if len(teile) == 3:
+        if teile[1] not in turnier.tische:
+            return nicht_gefunden(f"Tisch '{teile[1]}' gibt es in {turnier.name} nicht.")
+        if not teile[2].isdigit() or not 1 <= int(teile[2]) <= turnier.runden:
+            return nicht_gefunden(f"Runde '{teile[2]}' gibt es in {turnier.name} nicht.")
+        return tisch.layout(turnier, teile[1], int(teile[2]))
     return nicht_gefunden("Seite nicht gefunden.")
 
 
