@@ -161,13 +161,13 @@ def verlauf_grafik(turnier: Turnier, runde: int):
     return fig
 
 
-def spielkarte(farbe: str, inhalt: list, className: str = ""):
+def spielkarte(farbe: str, inhalt: list, className: str = "", **attribute):
     """Karte im Stil einer Spielkarte: Farbsymbol in den Ecken und groß als Wasserzeichen."""
     return html.Div([
         deko.farb_icon(farbe, "wasserzeichen"),
         deko.farb_icon(farbe, "ecke ecke-oben"),
         deko.farb_icon(farbe, "ecke ecke-unten"),
-    ] + inhalt, className=f"spielkarte {className}")
+    ] + inhalt, className=f"spielkarte {className}", **attribute)
 
 
 def karten_spalte(karte):
@@ -230,7 +230,8 @@ def highlights_karten(turnier: Turnier):
     karten = highlights.highlights(turnier)
     if not karten:
         return html.P("Noch keine Highlights, erst einmal spielen.", className="text-muted")
-    # Spaltenlayout statt Bootstrap-Raster: schmale Karten, die sich je nach Höhe versetzt anordnen
+    # Spaltenlayout statt Bootstrap-Raster: schmale Karten, die sich je nach Höhe versetzt anordnen.
+    # Ein Klick zeigt die Karte groß (assets/turnierseite.js), data-titel findet sie nach dem Neuzeichnen wieder.
     return html.Div([spielkarte(k["farbe"], [
         html.H5(k["titel"], className="karten-titel"),
         html.Small(k["erklaerung"], className="text-muted d-block"),
@@ -240,7 +241,7 @@ def highlights_karten(turnier: Turnier):
             html.Strong(highlight_wert(e["wert"], k["vorzeichen"], k["einheit"]), className="ms-2 text-nowrap"),
         ], className="d-flex justify-content-between align-items-start") for e in k["eintraege"]],
             className="list-unstyled mb-0 mt-2"),
-    ], className="highlight") for k in karten], className="highlight-raster")
+    ], className="highlight", **{"data-titel": k["titel"]}) for k in karten], className="highlight-raster")
 
 
 @callback(

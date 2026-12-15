@@ -61,4 +61,130 @@
         if (e.target.checked) document.querySelectorAll(".tisch-karte").forEach((k) => umgedreht.add(k.dataset.karte));
         kartenAnwenden();
     });
+
+    // --- Highlights groß ansehen und durchblättern ---
+    // Das Overlay hängt direkt an <body>, außerhalb von Dash. Es zeigt eine Kopie der Karte und findet sie nach
+    // jedem Neuzeichnen des Highlights-Tabs über data-titel wieder.
+    const AUTO_MS = 8000;
+    const hl = {offen: false, titel: null, index: 0, auto: false, timer: null, beobachter: null};
+
+    const overlay = document.createElement("div");
+    overlay.className = "hl-overlay";
+    overlay.hidden = true;
+    overlay.innerHTML = `
+        <button type="button" class="hl-knopf hl-schliessen" aria-label="Schließen">✕</button>
+        <button type="button" class="hl-knopf hl-pfeil hl-zurueck" aria-label="Vorheriges Highlight">‹</button>
+        <div class="hl-buehne"></div>
+        <button type="button" class="hl-knopf hl-pfeil hl-vor" aria-label="Nächstes Highlight">›</button>
+        <div class="hl-leiste">
+            <button type="button" class="hl-knopf hl-play" aria-label="Automatisch weiterschalten">▶</button>
+            <span class="hl-zaehler"></span>
+        </div>
+        <div class="hl-fortschritt"><div></div></div>`;
+    const buehne = overlay.querySelector(".hl-buehne");
+    const zaehler = overlay.querySelector(".hl-zaehler");
+    const playKnopf = overlay.querySelector(".hl-play");
+    const fortschritt = overlay.querySelector(".hl-fortschritt > div");
+    if (document.body) document.body.appendChild(overlay);
+    else document.addEventListener("DOMContentLoaded", () => document.body.appendChild(overlay));
+
+    function hlKarten() {
+        return [...document.querySelectorAll("#turnier-highlights .highlight")];
+    }
+
+    // Zeigt die Karte an Position `index` (wird umgebrochen). richtung: 1 vor, -1 zurück, 0 ohne Animation.
+    // timerNeu: false beim stillen Auffrischen, damit ein laufender Auto-Timer weiterläuft.
+    function hlZeigen(index, richtung, timerNeu = true) {
+        const karten = hlKarten();
+        if (!karten.length) return hlSchliessen();
+        hl.index = ((index % karten.length) + karten.length) % karten.length;
+        const original = karten[hl.index];
+        hl.titel = original.dataset.titel;
+
+        const huelle = document.createElement("div");
+        huelle.className = "hl-karte" + (richtung > 0 ? " hl-von-rechts" : richtung < 0 ? " hl-von-links" : "");
+        huelle.appendChild(original.cloneNode(true));
+        buehne.replaceChildren(huelle);
+        // So weit vergrößern, wie der Bildschirm hergibt. zoom statt transform, damit die Schrift scharf bleibt.
+        const breite = huelle.offsetWidth, hoehe = huelle.offsetHeight;
+        huelle.style.zoom = Math.min(0.95 * buehne.clientWidth / breite, 0.95 * buehne.clientHeight / hoehe, 3);
+        zaehler.textContent = `${hl.index + 1} / ${karten.length}`;
+        if (timerNeu) hlTimerStarten();
+    }
+
+    function hlTimerStarten() {
+        clearTimeout(hl.timer);
+        // Animation des Fortschrittsbalkens neu starten
+        fortschritt.classList.remove("laeuft");
+        void fortschritt.offsetWidth;
+        if (!hl.auto) return;
+        fortschritt.style.animationDuration = `${AUTO_MS}ms`;
+        fortschritt.classList.add("laeuft");
+        hl.timer = setTimeout(() => hlZeigen(hl.index + 1, 1), AUTO_MS);
+    }
+
+    function hlAutoUmschalten() {
+        hl.auto = !hl.auto;
+        playKnopf.textContent = hl.auto ? "⏸" : "▶";
+        hlTimerStarten();
+    }
+
+    function hlOeffnen(index) {
+        hl.offen = true;
+        overlay.hidden = false;
+        document.documentElement.classList.add("hl-offen");
+        hlZeigen(index, 0);
+        // Wird der Tab neu gezeichnet, dieselbe Karte frisch anzeigen (oder die an gleicher Stelle, falls sie fehlt)
+        hl.beobachter = new MutationObserver(() => {
+            const karten = hlKarten();
+            const neu = karten.findIndex((k) => k.dataset.titel === hl.titel);
+            hlZeigen(neu >= 0 ? neu : Math.min(hl.index, karten.length - 1), 0, false);
+        });
+        hl.beobachter.observe(document.getElementById("turnier-highlights"), {childList: true});
+    }
+
+    function hlSchliessen() {
+        hl.offen = false;
+        hl.auto = false;
+        playKnopf.textContent = "▶";
+        clearTimeout(hl.timer);
+        hl.beobachter && hl.beobachter.disconnect();
+        overlay.hidden = true;
+        buehne.replaceChildren();
+        document.documentElement.classList.remove("hl-offen");
+    }
+
+    document.addEventListener("click", (e) => {
+        if (!hl.offen) {
+            const karte = e.target.closest("#turnier-highlights .highlight");
+            if (karte) hlOeffnen(hlKarten().indexOf(karte));
+            return;
+        }
+        if (e.target.closest(".hl-vor")) hlZeigen(hl.index + 1, 1);
+        else if (e.target.closest(".hl-zurueck")) hlZeigen(hl.index - 1, -1);
+        else if (e.target.closest(".hl-play")) hlAutoUmschalten();
+        else if (e.target.closest(".hl-schliessen") || !e.target.closest(".hl-karte, .hl-leiste")) hlSchliessen();
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (!hl.offen) return;
+        if (e.key === "ArrowRight") hlZeigen(hl.index + 1, 1);
+        else if (e.key === "ArrowLeft") hlZeigen(hl.index - 1, -1);
+        else if (e.key === "Escape") hlSchliessen();
+        else if (e.key === " ") hlAutoUmschalten();
+        else return;
+        e.preventDefault();
+    });
+
+    // Wischen auf dem Handy
+    let wischStart = null;
+    overlay.addEventListener("touchstart", (e) => { wischStart = e.changedTouches[0].clientX; }, {passive: true});
+    overlay.addEventListener("touchend", (e) => {
+        if (wischStart === null) return;
+        const dx = e.changedTouches[0].clientX - wischStart;
+        wischStart = null;
+        if (Math.abs(dx) > 50) hlZeigen(hl.index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    });
+
+    window.addEventListener("resize", () => { if (hl.offen) hlZeigen(hl.index, 0, false); });
 })();

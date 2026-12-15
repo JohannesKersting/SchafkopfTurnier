@@ -382,3 +382,142 @@ html[data-turnier-tab="tische"] .turnier-tab[data-tab="tische"] {
   transform: rotate(0) scale(1.03);
   z-index: 1;
 }
+
+.highlight-raster > .spielkarte {
+  cursor: pointer;
+}
+
+/* Einzelansicht der Highlights (assets/turnierseite.js): Karte groß, blättern, optional automatisch */
+html.hl-offen {
+  overflow: hidden;
+}
+
+.hl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem;
+  grid-template-rows: 3.5rem minmax(0, 1fr) 4rem;
+  align-items: center;
+  justify-items: center;
+  background: rgba(43, 33, 24, 0.85);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.hl-overlay[hidden] {
+  display: none;
+}
+
+.hl-buehne {
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hl-karte {
+  width: 22rem;
+}
+
+.hl-karte .spielkarte {
+  height: auto;
+  margin: 0;
+  box-shadow: inset 0 0 0 5px var(--sk-karte), inset 0 0 0 6px var(--sk-rand), 0 0.5rem 2rem rgba(0, 0, 0, 0.35);
+}
+
+.hl-von-rechts { animation: hl-von-rechts 0.35s ease-out; }
+.hl-von-links { animation: hl-von-links 0.35s ease-out; }
+
+@keyframes hl-von-rechts {
+  from { opacity: 0; transform: translateX(2rem); }
+}
+
+@keyframes hl-von-links {
+  from { opacity: 0; transform: translateX(-2rem); }
+}
+
+.hl-knopf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 250, 240, 0.12);
+  color: var(--sk-karte);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.hl-knopf:hover {
+  background: rgba(255, 250, 240, 0.28);
+}
+
+.hl-pfeil {
+  grid-row: 2;
+  font-size: 2.6rem;
+  padding-bottom: 0.3rem;
+}
+
+.hl-zurueck { grid-column: 1; }
+.hl-vor { grid-column: 3; }
+
+.hl-schliessen {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.hl-leiste {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--sk-karte);
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.4rem;
+}
+
+.hl-fortschritt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+}
+
+.hl-fortschritt > div {
+  width: 0;
+  height: 100%;
+  background: var(--sk-schellen);
+}
+
+.hl-fortschritt > div.laeuft {
+  animation-name: hl-fortschritt;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes hl-fortschritt {
+  to { width: 100%; }
+}
+
+@media (max-width: 576px) {
+  .hl-overlay {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  }
+
+  .hl-knopf {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
