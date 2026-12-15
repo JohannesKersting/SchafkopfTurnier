@@ -119,6 +119,25 @@ def test_minimum_karten_erst_nach_turnierende(turnier):
     assert "Ein Spiel und ausgesorgt!" in k
 
 
+def test_turnier_beendet_mit_aussetzern(tmp_path, monkeypatch):
+    """Mehr Spieler als Plätze: E setzt Runde 1 aus, A setzt Runde 2 aus."""
+    monkeypatch.setattr(einstellungen, "DATA_DIR", str(tmp_path))
+    t.cache_leeren()
+    t.Turnier(name="Aus", runden=2, spiele_pro_runde=1, startpunkte=0, tische=["Ober"],
+              spieler=list("ABCDE"), tarife=TARIFE).erstellen()
+    turnier = t.Turnier.laden("Aus")
+
+    def tischrunden():
+        return [tr for r in (1, 2) if (tr := turnier.tischrunde(r, "Ober"))]
+
+    for runde, spieler in [(1, list("ABCD")), (2, list("BCDE"))]:
+        turnier.tisch_anlegen(runde, "Ober", spieler)
+        assert not highlights.turnier_beendet(turnier, tischrunden())
+        turnier.spiel_eintragen(turnier.tischrunde(runde, "Ober"), spieler[:2], wertung.SAUSPIEL)
+    assert highlights.turnier_beendet(turnier, tischrunden())
+    assert "Kaffeekränzchen" in karten(turnier)
+
+
 def test_leeres_turnier(tmp_path, monkeypatch):
     monkeypatch.setattr(einstellungen, "DATA_DIR", str(tmp_path))
     t.cache_leeren()

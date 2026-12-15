@@ -71,14 +71,11 @@ def _karte(titel: str, erklaerung: str, sieger: list | None, eintrag, vorzeichen
 
 
 def turnier_beendet(turnier: Turnier, tischrunden: list) -> bool:
-    """Alle angelegten Tische sind fertig und jeder Spieler hat alle Runden gespielt."""
-    runden = defaultdict(set)
-    for tr in tischrunden:
-        if not turnier.runde_beendet(tr):
-            return False
-        for name in tr.spieler:
-            runden[name].add(tr.runde)
-    return bool(runden) and all(len(r) == turnier.runden for r in runden.values())
+    """Jede Runde hat mindestens einen Tisch und alle angelegten Tische sind fertig. Spieler dürfen
+    Runden aussetzen, wenn mehr Spieler als Plätze da sind."""
+    gespielte_runden = {tr.runde for tr in tischrunden}
+    return (gespielte_runden == set(range(1, turnier.runden + 1))
+            and all(turnier.runde_beendet(tr) for tr in tischrunden))
 
 
 def highlights(turnier: Turnier) -> list[dict]:
