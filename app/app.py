@@ -9,6 +9,7 @@ from dash import dcc, html, Input, Output, callback
 import einstellungen
 import qr
 import turnier as t
+import wlan
 from seiten import admin, deko, tisch, turnier_seite
 
 server = flask.Flask(__name__)
@@ -63,6 +64,9 @@ def seite_anzeigen(pfad):
 def qr_datei(turnier, datei):
     if t.name_fehler(turnier, "Turniere"):
         flask.abort(404)
+    # Die Druckseite frisch erzeugen, damit sie den WLAN-Code enthalten kann, ohne dass er in einer Datei landet
+    if datei == "alle.html" and (tu := t.Turnier.laden(turnier)):
+        return wlan.tischzettel_seite(tu)
     return flask.send_from_directory(os.path.join(einstellungen.DATA_DIR, turnier, qr.QR_ORDNER), datei)
 
 

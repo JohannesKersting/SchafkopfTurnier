@@ -35,3 +35,18 @@ def test_ein_code_pro_tisch_und_runde(turnier):
     assert seite.count("<section>") == 2
     assert seite.index("Tisch Ober") < seite.index("Ober_runde1.png") < seite.index("Ober_runde2.png") \
         < seite.index("Tisch 10")
+
+
+def test_wlan_nur_auf_der_frisch_erzeugten_druckseite(turnier, monkeypatch):
+    import wlan
+    monkeypatch.setattr(wlan, "aktuelles_wlan", lambda: ("Turnier-WLAN", "geheim123"))
+    turnier.wlan_qr_zeigen = True
+    ordner = qr.qr_codes_erzeugen(turnier)
+
+    seite = wlan.tischzettel_seite(turnier)
+    assert seite.count(">WLAN</figcaption>") == 2  # auf jedem Tischzettel
+    assert "geheim123" in seite
+    with open(os.path.join(ordner, "alle.html"), encoding="utf-8") as f:
+        assert "geheim123" not in f.read()
+    turnier.wlan_qr_zeigen = False
+    assert "geheim123" not in wlan.tischzettel_seite(turnier)

@@ -65,6 +65,9 @@ def turnier_eintraege():
                 html.A("QR-Codes drucken", href=f"/_qr/{quote(name)}/alle.html", target="_blank",
                        className="small"),
             ]),
+            dbc.Switch(id={"type": "admin-wlan", "turnier": name}, value=turnier.wlan_qr_zeigen,
+                       label="WLAN-Code dieses Rechners in Anleitung und Tischzetteln zeigen",
+                       className="small mt-2 mb-0"),
         ]))
     return dbc.ListGroup(eintraege)
 
@@ -85,6 +88,24 @@ def qr_neu_erzeugen(klicks, basis_url):
     turnier.speichern()
     ordner = qr.qr_codes_erzeugen(turnier)
     return f"QR-Codes für {turnier.basis_url} erzeugt in {ordner}", "success", True
+
+
+@callback(
+    Output("admin-meldung", "children", allow_duplicate=True),
+    Output("admin-meldung", "color", allow_duplicate=True),
+    Output("admin-meldung", "is_open", allow_duplicate=True),
+    Input({"type": "admin-wlan", "turnier": ALL}, "value"),
+    prevent_initial_call=True,
+)
+def wlan_qr_umschalten(_):
+    turnier = Turnier.laden(ctx.triggered_id["turnier"])
+    turnier.wlan_qr_zeigen = bool(ctx.triggered[0]["value"])
+    turnier.speichern()
+    if turnier.wlan_qr_zeigen:
+        return (f"{turnier.name}: Anleitung und Tischzettel zeigen Name und Passwort des WLANs, in dem dieser "
+                "Rechner gerade ist.",
+                "warning", True)
+    return f"{turnier.name}: WLAN-Code ausgeblendet.", "info", True
 
 
 @callback(

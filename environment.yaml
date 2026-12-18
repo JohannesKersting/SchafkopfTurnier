@@ -12,3 +12,4 @@ dependencies:
   - qrcode
   - pillow
   - pytest
+  - playwright-python  # nur für tools/anleitung_bilder.py

@@ -13,11 +13,13 @@ from dash.exceptions import PreventUpdate
 import auswertung
 import highlights
 import qr
-from seiten import deko
+from seiten import anleitung, deko
 from turnier import Turnier
 
 AKTUALISIERUNG_MS = 5000
-TABS = [("rangliste", "Rangliste"), ("verlauf", "Verlauf"), ("highlights", "Highlights"), ("tische", "Tische")]
+# In der Reihenfolge eines Turniers: erst erklären, dann spielen, dann auswerten
+TABS = [("anleitung", "Anleitung"), ("tische", "Tische"), ("verlauf", "Verlauf"), ("rangliste", "Rangliste"),
+        ("highlights", "Highlights")]
 
 
 def layout(turnier: Turnier):
@@ -40,6 +42,8 @@ def layout(turnier: Turnier):
             dbc.Switch(id="turnier-qr_anzeigen", label="Alle QR-Codes anzeigen", value=False, className="my-3"),
             html.Div(id="turnier-tische"),
         ]),
+        # Ändert sich nur mit der Konfiguration, daher direkt im Layout statt im Aktualisierungs-Callback
+        "anleitung": html.Div(anleitung.blaetterer(turnier), className="mt-3"),
     }
     return dbc.Container([
         deko.titel(turnier.name),
@@ -181,15 +185,6 @@ def verlauf_grafik(turnier: Turnier, runde: int):
     return fig
 
 
-def spielkarte(farbe: str, inhalt: list, className: str = "", **attribute):
-    """Karte im Stil einer Spielkarte: Farbsymbol in den Ecken und groß als Wasserzeichen."""
-    return html.Div([
-        deko.farb_icon(farbe, "wasserzeichen"),
-        deko.farb_icon(farbe, "ecke ecke-oben"),
-        deko.farb_icon(farbe, "ecke ecke-unten"),
-    ] + inhalt, className=f"spielkarte {className}", **attribute)
-
-
 def karten_spalte(karte):
     return dbc.Col(karte, xs=12, sm=6, lg=4, xl=3, className="mb-3")
 
@@ -222,13 +217,13 @@ def tisch_uebersicht(turnier: Turnier):
             else:
                 fortschritt = "nicht angelegt"
                 zeilen = [html.Li(" ") for _ in range(4)]
-            vorne = spielkarte(deko.farbe(i), [
+            vorne = deko.spielkarte(deko.farbe(i), [
                 html.H5(html.A(tisch, href=f"/{quote(turnier.name)}/{quote(tisch)}/{runde}",
                                className="text-reset text-decoration-none"), className="karten-titel"),
                 html.Small(fortschritt, className="text-muted"),
                 html.Ul(zeilen, className="list-unstyled mb-0 mt-2"),
             ], className="vorderseite")
-            hinten = spielkarte(deko.farbe(i), qr_rueckseite(turnier, tisch, runde), className="rueckseite")
+            hinten = deko.spielkarte(deko.farbe(i), qr_rueckseite(turnier, tisch, runde), className="rueckseite")
             # Tisch- und Turniernamen enthalten kein '/', der Schlüssel ist also eindeutig
             karten.append(karten_spalte(html.Div(
                 html.Div([vorne, hinten], className="tisch-karte-innen"),
@@ -252,7 +247,7 @@ def highlights_karten(turnier: Turnier):
         return html.P("Noch keine Highlights, erst einmal spielen.", className="text-muted")
     # Spaltenlayout statt Bootstrap-Raster: schmale Karten, die sich je nach Höhe versetzt anordnen.
     # Ein Klick zeigt die Karte groß (assets/turnierseite.js), data-titel findet sie nach dem Neuzeichnen wieder.
-    return html.Div([spielkarte(k["farbe"], [
+    return html.Div([deko.spielkarte(k["farbe"], [
         html.H5(k["titel"], className="karten-titel"),
         html.Small(k["erklaerung"], className="text-muted d-block"),
         html.Ul([html.Li([

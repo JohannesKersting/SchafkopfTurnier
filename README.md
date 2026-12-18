@@ -19,11 +19,27 @@ sich das anpassen.
 | URL | Inhalt |
 | --- | --- |
 | `/admin` | Turniere anlegen, QR-Codes neu erzeugen und drucken, Cache leeren |
-| `/<Turnier>` | Bildschirmansicht: Rangliste, Punkteverlauf, Tische (Karte antippen zeigt ihren QR-Code) |
+| `/<Turnier>` | Bildschirmansicht: Anleitung, Tische (Karte antippen zeigt ihren QR-Code), Punkteverlauf, Rangliste, Highlights |
 | `/<Turnier>/<Tisch>/<Runde>` | Handyansicht für einen Tisch in einer Runde, erreichbar über den QR-Code |
 
 Jeder Tisch hat pro Runde einen eigenen QR-Code. Die Druckseite (`qr/alle.html`) hat einen Zettel pro Tisch
 mit den Codes aller Runden, zum Aufkleben auf den Tisch.
+
+## Anleitung
+
+Tab auf der Turnierseite mit Folien zum Durchblättern (Pfeiltasten, Presenter oder Wischen): erst die Regeln mit den Werten des Turniers
+und ausgerechneten Beispielen, dann die Bedienung am Tisch mit Handy-Screenshots. Die Screenshots in
+`app/assets/anleitung/` erzeugt ein Skript mit Playwright und dem installierten Google Chrome. Nach Änderungen
+an der Tischseite neu ausführen:
+
+```bash
+python tools/anleitung_bilder.py
+```
+
+**WLAN-Code:** Mit dem Schalter „WLAN-Code dieses Rechners …“ im Admin zeigen die erste Folie der Bedienung
+und die Tischzettel einen QR-Code, mit dem sich Handys ins WLAN dieses Rechners einwählen, dazu Name und Passwort.
+Beides liest die App unter Linux per `nmcli` bei jedem Aufruf neu aus und speichert es nirgends: Der Link
+„QR-Codes drucken“ erzeugt die Druckseite dafür jedes Mal frisch, die Datei `qr/alle.html` bleibt ohne WLAN.
 
 ## Wertung
 

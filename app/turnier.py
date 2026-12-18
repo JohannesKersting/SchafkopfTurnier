@@ -106,6 +106,7 @@ class Turnier:
     tarife: dict = field(default_factory=lambda: dict(STANDARD_TARIFE))
     zusammenwerfen_erlaubt: bool = False
     basis_url: str = ""
+    wlan_qr_zeigen: bool = False  # WLAN-Code in der Anleitung, siehe wlan.py
 
     # --- Konfiguration ---
 

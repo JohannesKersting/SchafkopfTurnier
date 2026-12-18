@@ -58,32 +58,15 @@ def _schriften_css() -> str:
     return re.sub(r"url\((fonts/[^)]+)\)", lambda m: f"url({_data_url(m.group(1), 'font/woff2')})", css)
 
 
-def qr_codes_erzeugen(turnier: Turnier) -> str:
-    """Schreibt ein PNG pro Tisch und Runde und eine Druckseite alle.html in <turnier>/qr/.
-    Auf der Druckseite hat jeder Tisch einen eigenen Zettel mit den Codes aller Runden."""
-    ordner = os.path.join(turnier.pfad, QR_ORDNER)
-    os.makedirs(ordner, exist_ok=True)
-    erzeugt = set()
-    zettel = []
-    # Die vier Farben des bayerischen Blatts in den Ecken jedes Zettels
-    ecken = "".join(f'<img class="ecke {ecke}" src="{_data_url(f"icons/{farbe}.svg", "image/svg+xml")}">'
-                    for ecke, farbe in [("lo", "eichel"), ("ro", "gras"), ("lu", "herz"), ("ru", "schellen")])
-    for tisch in turnier.tische:
-        codes = []
-        for runde in range(1, turnier.runden + 1):
-            datei = qr_dateiname(tisch, runde)
-            _qr_bild(tisch_url(turnier.basis_url, turnier.name, tisch, runde)).save(os.path.join(ordner, datei))
-            erzeugt.add(datei)
-            codes.append(f'<figure><figcaption>Runde {runde}</figcaption><img src="{quote(datei)}"></figure>')
-        zettel.append(f'<section>{ecken}<h1>Tisch {html.escape(tisch)}</h1><div class="codes">{"".join(codes)}</div>'
-                      f'<p class="hinweis">Scannen und Punkte eintragen</p>'
-                      f'<p class="turnier">{html.escape(turnier.name)}</p></section>')
-    # Codes von gelöschten Tischen oder Runden (und alte Codes ohne Runde) aufräumen
-    for datei in os.listdir(ordner):
-        if datei.endswith(".png") and datei not in erzeugt:
-            os.remove(os.path.join(ordner, datei))
-    with open(os.path.join(ordner, "alle.html"), "w", encoding="utf-8") as f:
-        f.write(f"""<!doctype html><meta charset="utf-8"><title>QR-Codes {html.escape(turnier.name)}</title>
+def ecken_html() -> str:
+    """Die vier Farben des bayerischen Blatts in den Ecken eines Zettels."""
+    return "".join(f'<img class="ecke {ecke}" src="{_data_url(f"icons/{farbe}.svg", "image/svg+xml")}">'
+                   for ecke, farbe in [("lo", "eichel"), ("ro", "gras"), ("lu", "herz"), ("ru", "schellen")])
+
+
+def druckseite(titel: str, zettel: list[str]) -> str:
+    """Druckseite mit Zetteln im Stil der App (<section> je Zettel), Schriften und Symbole eingebettet."""
+    return f"""<!doctype html><meta charset="utf-8"><title>{html.escape(titel)}</title>
 <style>
 {_schriften_css()}
   body {{ font-family: 'Vollkorn', Georgia, serif; color: #2b2118; margin: 0; }}
@@ -104,5 +87,45 @@ def qr_codes_erzeugen(turnier: Turnier) -> str:
   .lu {{ bottom: 0.4cm; left: 0.5cm; }} .ru {{ bottom: 0.4cm; right: 0.5cm; }}
 </style>
 {''.join(zettel)}
-""")
+"""
+
+
+def qr_codes_erzeugen(turnier: Turnier) -> str:
+    """Schreibt ein PNG pro Tisch und Runde und eine Druckseite alle.html in <turnier>/qr/.
+    Auf der Druckseite hat jeder Tisch einen eigenen Zettel mit den Codes aller Runden."""
+    ordner = os.path.join(turnier.pfad, QR_ORDNER)
+    os.makedirs(ordner, exist_ok=True)
+    erzeugt = set()
+    for tisch in turnier.tische:
+        for runde in range(1, turnier.runden + 1):
+            datei = qr_dateiname(tisch, runde)
+            _qr_bild(tisch_url(turnier.basis_url, turnier.name, tisch, runde)).save(os.path.join(ordner, datei))
+            erzeugt.add(datei)
+    # Codes von gelöschten Tischen oder Runden (und alte Codes ohne Runde) aufräumen
+    for datei in os.listdir(ordner):
+        if datei.endswith(".png") and datei not in erzeugt:
+            os.remove(os.path.join(ordner, datei))
+    # Ohne WLAN: die Datei liegt im Turnierordner und damit im Git
+    with open(os.path.join(ordner, "alle.html"), "w", encoding="utf-8") as f:
+        f.write(tischzettel_seite(turnier))
     return ordner
+
+
+def tischzettel_seite(turnier: Turnier, wlan_code: str | None = None, wlan_zugang: str = "") -> str:
+    """Druckseite mit einem Zettel pro Tisch und den Codes aller Runden. Mit wlan_code (Bild-URL) steht der
+    WLAN-Code als erster Code auf jedem Zettel, wlan_zugang (HTML) darunter. Die Bilder der Tischcodes sind
+    relativ verlinkt, die Seite muss also aus dem qr-Ordner kommen."""
+    ecken = ecken_html()
+    zettel = []
+    for tisch in turnier.tische:
+        codes = [f'<figure><figcaption style="color: {QR_FARBE}">WLAN</figcaption>'
+                                f'<img src="{wlan_code}"></figure>'] if wlan_code else []
+        codes += [f'<figure><figcaption>Runde {runde}</figcaption><img src="{quote(qr_dateiname(tisch, runde))}">'
+                  f'</figure>' for runde in range(1, turnier.runden + 1)]
+        hinweis = ("Erst ins WLAN, dann den Code eurer Runde scannen und Punkte eintragen" if wlan_code
+                   else "Scannen und Punkte eintragen")
+        zettel.append(f'<section>{ecken}<h1>Tisch {html.escape(tisch)}</h1><div class="codes">{"".join(codes)}</div>'
+                      f'<p class="hinweis">{hinweis}</p>'
+                      + (f'<p class="hinweis">{wlan_zugang}</p>' if wlan_zugang else "")
+                      + f'<p class="turnier">{html.escape(turnier.name)}</p></section>')
+    return druckseite(f"QR-Codes {turnier.name}", zettel)

@@ -10,9 +10,9 @@
 
     function gemerkterTab() {
         try {
-            return localStorage.getItem(TAB_SPEICHER) || "rangliste";
+            return localStorage.getItem(TAB_SPEICHER) || "anleitung";
         } catch (e) {
-            return "rangliste";
+            return "anleitung";
         }
     }
 

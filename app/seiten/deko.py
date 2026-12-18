@@ -34,3 +34,12 @@ def wert(zahl: int, vorzeichen: bool = True, bezug: int = 0):
     """Zahl grün/rot einfärben, je nachdem ob sie über oder unter `bezug` liegt."""
     text = f"{zahl:+d}" if vorzeichen else str(zahl)
     return html.Span(text, className=wert_klasse(zahl - bezug))
+
+
+def spielkarte(farbe: str, inhalt: list, className: str = "", **attribute):
+    """Karte im Stil einer Spielkarte: Farbsymbol in den Ecken und groß als Wasserzeichen."""
+    return html.Div([
+        farb_icon(farbe, "wasserzeichen"),
+        farb_icon(farbe, "ecke ecke-oben"),
+        farb_icon(farbe, "ecke ecke-unten"),
+    ] + inhalt, className=f"spielkarte {className}", **attribute)

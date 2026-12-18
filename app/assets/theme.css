@@ -210,6 +210,7 @@ html[data-turnier-tab="rangliste"] .turnier-reiter .nav-link[data-tab="rangliste
 html[data-turnier-tab="verlauf"] .turnier-reiter .nav-link[data-tab="verlauf"],
 html[data-turnier-tab="highlights"] .turnier-reiter .nav-link[data-tab="highlights"],
 html[data-turnier-tab="tische"] .turnier-reiter .nav-link[data-tab="tische"],
+html[data-turnier-tab="anleitung"] .turnier-reiter .nav-link[data-tab="anleitung"],
 .nav-tabs .nav-link.active {
   color: var(--sk-tinte);
   background: var(--sk-karte);
@@ -223,7 +224,8 @@ html[data-turnier-tab="tische"] .turnier-reiter .nav-link[data-tab="tische"],
 html[data-turnier-tab="rangliste"] .turnier-tab[data-tab="rangliste"],
 html[data-turnier-tab="verlauf"] .turnier-tab[data-tab="verlauf"],
 html[data-turnier-tab="highlights"] .turnier-tab[data-tab="highlights"],
-html[data-turnier-tab="tische"] .turnier-tab[data-tab="tische"] {
+html[data-turnier-tab="tische"] .turnier-tab[data-tab="tische"],
+html[data-turnier-tab="anleitung"] .turnier-tab[data-tab="anleitung"] {
   display: block;
 }
 
@@ -544,6 +546,177 @@ html.hl-offen {
 
 .pokal-3 {
   background: linear-gradient(135deg, #e6a875, #9c5a24);
+}
+
+/* --- Anleitung: eine Folie zur Zeit, umgeschaltet von assets/anleitung.js --- */
+
+.anleitung .folie {
+  display: none;
+  height: auto;
+}
+
+.anleitung:not([data-folie]) .folie:first-child,
+.anleitung .folie.aktiv {
+  display: block;
+}
+
+/* Auf dem Beamer füllt die Folie den Bildschirm unter Titel und Reitern, Text und Handy stehen mittig */
+.folie-raster {
+  display: grid;
+  grid-template-columns: minmax(0, 50rem) auto;
+  justify-content: center;
+  gap: 4rem;
+  align-items: center;
+  min-height: max(24rem, calc(100vh - 20rem));
+}
+
+.folie-raster.nur-text {
+  grid-template-columns: minmax(0, 72rem);
+}
+
+.folie-teil {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: clamp(1.1rem, 1.3vw, 1.6rem);
+  color: var(--sk-tinte-hell);
+}
+
+.folie .karten-titel {
+  font-size: clamp(2rem, 3.2vw, 3.6rem);
+  margin-bottom: 1rem;
+}
+
+.folie-text {
+  font-size: clamp(1.15rem, 1.6vw, 2rem);
+  line-height: 1.5;
+}
+
+.folie-text .farb-icon {
+  height: 1.1em;
+  vertical-align: -0.15em;
+}
+
+.tarif-tabelle {
+  margin-bottom: 1rem;
+}
+
+.tarif-tabelle td {
+  padding: 0.25rem 1.5rem 0.25rem 0;
+  vertical-align: top;
+}
+
+.tarif-tabelle td:nth-child(-n+2) {
+  white-space: nowrap;
+}
+
+.tarif-tabelle td:nth-child(2) {
+  font-weight: 700;
+}
+
+.tarif-tabelle td:nth-child(3) {
+  font-size: 0.8em;
+  padding-top: 0.4rem;
+}
+
+.handy-bilder {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+}
+
+/* Screenshots im Handyrahmen */
+.handy {
+  height: max(20rem, calc(100vh - 24rem));
+  width: auto;
+  border: 0.5rem solid var(--sk-tinte);
+  border-radius: 1.6rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(43, 33, 24, 0.25);
+}
+
+/* Der Tischzettel ist ein Blatt Papier, kein Handy */
+.handy[src*="qr_zettel"] {
+  height: auto;
+  width: min(36rem, 40vw);
+  border: none;
+  border-radius: 0;
+  box-shadow: 0 0.3rem 1rem rgba(43, 33, 24, 0.2);
+}
+
+.wlan-qr {
+  height: max(16rem, calc(100vh - 28rem));
+  max-height: 34rem;
+  border-radius: 0.6rem;
+  box-shadow: 0 0.3rem 1rem rgba(43, 33, 24, 0.2);
+}
+
+.anleitung-leiste {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin: 1rem 0;
+}
+
+.anleitung-leiste .btn {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  font-size: 2rem;
+  line-height: 1;
+  padding: 0 0 0.3rem;
+}
+
+.anleitung-zaehler {
+  min-width: 4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Schmale Bildschirme (Handy): Bilder unter den Text, alles kleiner */
+@media (max-width: 767.98px) {
+  .folie-raster {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    min-height: 0;
+  }
+
+  .folie .karten-titel {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .folie-text {
+    font-size: 1rem;
+  }
+
+  .handy-bilder {
+    gap: 0.75rem;
+  }
+
+  .handy {
+    height: auto;
+    width: min(70%, 16rem);
+    border-width: 0.3rem;
+    border-radius: 1rem;
+  }
+
+  .handy-bilder .handy:not(:only-child) {
+    width: 47%;
+  }
+
+  .handy[src*="qr_zettel"] {
+    width: 100%;
+  }
+
+  /* Knöpfe über der Folie, damit sie nicht mit der Länge der Folie springen */
+  .anleitung {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .anleitung-leiste {
+    order: -1;
+    margin: 0 0 0.75rem;
+  }
 }
 
 /* --- Ausdruck (Strg+P): Rangliste fürs Archiv, quer, ohne Reiter, mit Datum --- */
