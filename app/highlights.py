@@ -4,7 +4,6 @@ Jede Karte ist ein Dict {titel, erklaerung, farbe, eintraege, vorzeichen, einhei
 {name, wert, detail}, bei der Siegerehrung zusätzlich rang. Teilen sich mehr als MAX_EINTRAEGE den Bestwert, entfällt die Karte."""
 
 from collections import Counter, defaultdict
-from itertools import combinations
 
 import auswertung
 import wertung
@@ -191,14 +190,19 @@ def highlights(turnier: Turnier) -> list[dict]:
         karten.append(_karte(titel, erklaerung, waehle(serien), spieler_eintrag(serien)))
 
     # --- Paare ---
-    for titel, erklaerung, gewonnen in [("Dynamisches Duo", "Meiste gemeinsam gewonnene Sauspiele", True),
-                                        ("Duo Infernale", "Meiste gemeinsam verlorene Sauspiele", False)]:
+    # Je Runde und Tisch: sonst hätten Paare, die zufällig zweimal zusammensitzen, doppelt so viele Chancen
+    for titel, erklaerung, gewonnen in [
+        ("Dynamisches Duo", "Meiste gemeinsam gewonnene Sauspiele in einer Runde", True),
+        ("Duo Infernale", "Meiste gemeinsam verlorene Sauspiele in einer Runde", False),
+    ]:
         duos = Counter()
         for s in spiele:
             if s["art"] == wertung.SAUSPIEL:
-                duos.update(combinations(sorted(n for n, d in s["delta"].items() if (d > 0) == gewonnen), 2))
+                paar = tuple(sorted(n for n, d in s["delta"].items() if (d > 0) == gewonnen))
+                duos[(s["runde"], s["tisch"], paar)] += 1
         karten.append(_karte(titel, erklaerung, waehle(duos),
-                             lambda paar, duos=duos: {"name": " & ".join(paar), "wert": duos[paar], "detail": ""}))
+                             lambda k, duos=duos: {"name": " & ".join(k[2]), "wert": duos[k],
+                                                   "detail": f"Runde {k[0]} · {k[1]}"}))
 
     bezahlt = defaultdict(float)
     for s in spiele:
