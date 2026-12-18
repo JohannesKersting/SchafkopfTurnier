@@ -62,21 +62,21 @@ def test_highlights(turnier):
     k = karten(turnier)
     assert k["Ein Spiel und ausgesorgt!"] == [("B", 180, "Runde 1 · Ober · Spiel 2")]
     assert "Das war teuer" not in k  # vier Mal -60: zu viele Gleichstände
-    assert k["Läuft bei dir!"] == [("B", 90, "")]
+    assert k["Sternstunde"] == [("B", 190, "Runde 1 · Ober · Spiel 3")]
+    assert k["Läuft bei dir!"] == [("B", 3, "Runde 1 · Ober · Spiel 2")]
     assert k["Geht auch alleine"] == [("B", 1, "")]
     assert k["„Muas ma spuin“"] == [("A", 1, "")]
     assert k["A Herz hot a jeder"] == [("B", 1, "")]
-    assert k["Kleinvieh macht auch Mist!"] == [("A", 1, ""), ("C", 1, "")]
     assert k["Dynamisches Duo"] == [("A & C", 1, "")]
+    assert k["Duo Infernale"] == [("B & D", 1, "")]
     assert k["Erzfeind"] == [("A → B", 75, "")]
     assert k["On fire"] == [("B", 2, "")]
     assert k["Pechsträhne"] == [("A", 2, ""), ("D", 2, "")]
     assert k["Keine Chance"] == [("A", 1, ""), ("C", 1, ""), ("D", 1, "")]
-    assert k["Koa Risiko!"] == [("C", 0, ""), ("D", 0, "")]
     assert k["Warum spiel ich eigentlich mit?"] == [("C", -30, "")]
-    assert k["Wilde Runde"] == [("Ober (A, B, C, D)", 2, "Runde 1")]
+    assert k["Haifischbecken"] == [("Ober (A, B, C, D)", 260, "Runde 1")]
     assert "Comeback" not in k  # nur eine Runde
-    assert "Solist" in k and "Alle Unter!" in k
+    assert k["Solist"] == [("B", 1, "")] and k["Alle Unter!"] == [("A", 1, "")]
     assert "Schwarz gspuit!" not in k
 
 
@@ -107,16 +107,34 @@ def test_sie(turnier):
     turnier.spiel_eintragen(turnier.tischrunde(1, "Ober"), ["D"], wertung.SOLO, wertung.SIE, wertung.SIE_LAUFENDE)
     k = karten(turnier)
     assert k["Des kimmt an d'Wand!"] == [("D", "", "Runde 1 · Ober · Spiel 3")]
-    assert k["Läuft bei dir!"] == [("D", 4 * 8 * TARIFE["laufende"] * 3, "")]
+    assert k["Läuft bei dir!"] == [("D", wertung.SIE_LAUFENDE, "Runde 1 · Ober · Spiel 3")]
     assert "Schwarz gspuit!" not in k
 
 
 def test_minimum_karten_erst_nach_turnierende(turnier):
     turnier.letztes_spiel_entfernen(turnier.tischrunde(1, "Ober"))
     k = karten(turnier)
-    for titel in ["Koa Risiko!", "A bisserl was geht immer", "Warum spiel ich eigentlich mit?", "Kaffeekränzchen"]:
+    for titel in ["Warum spiel ich eigentlich mit?", "Kaffeekränzchen"]:
         assert titel not in k
     assert "Ein Spiel und ausgesorgt!" in k
+
+
+def test_reihenfolge_wie_in_farben(turnier):
+    titel = [k["titel"] for k in highlights.highlights(turnier)]
+    assert titel == [t for t in highlights.FARBEN if t in titel]
+    assert titel[-1] == "Warum spiel ich eigentlich mit?"
+
+
+def test_sternstunde_zaehlt_ueber_runden_und_mitten_in_der_runde(turnier):
+    """Höchster Stand mitten in der Runde zählt, auch wenn die Runde schlechter endet."""
+    turnier.letztes_spiel_entfernen(turnier.tischrunde(1, "Ober"))
+    turnier.letztes_spiel_entfernen(turnier.tischrunde(1, "Ober"))
+    turnier.spiel_eintragen(turnier.tischrunde(1, "Ober"), ["A"], wertung.SOLO)
+    turnier.spiel_eintragen(turnier.tischrunde(1, "Ober"), ["B", "D"], wertung.SAUSPIEL)
+    # A: +10, +70, +60
+    assert karten(turnier)["Sternstunde"] == [("A", 70, "Runde 1 · Ober · Spiel 2")]
+    # Abstürze von einem Hoch über dem Startwert: A +70 → +60, C +10 → -20; B und D waren nie im Plus
+    assert karten(turnier)["Achterbahn"] == [("C", 30, "von +10 auf -20")]
 
 
 def test_siegerehrung_zuerst_und_erst_nach_turnierende(turnier):

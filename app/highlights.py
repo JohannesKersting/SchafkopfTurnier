@@ -15,19 +15,20 @@ SAUSPIEL_PROFI_MINDESTENS = 8
 SOLI = (wertung.SOLO, wertung.WENZ)
 SCHNEIDER_ODER_SCHWARZ = ("Schneider", "Schwarz")
 
-# Farbsymbol je Karte, fest statt reihum, damit gleiche Symbole nicht untereinander stehen
-# und eine Karte ihr Symbol behält, wenn andere Karten auftauchen oder verschwinden.
+# Reihenfolge der Karten: Großes und Seltenes zuerst, Lustiges zum Schluss. Dazu das Farbsymbol je Karte,
+# fest statt reihum, damit gleiche Symbole nicht untereinander stehen und eine Karte ihr Symbol behält,
+# wenn andere Karten auftauchen oder verschwinden.
 FARBEN = {
     "Siegerehrung": "herz",
-    "Ein Spiel und ausgesorgt!": "schellen", "Das war teuer": "schellen", "Solist": "gras",
-    "Alle Unter!": "eichel", "Geht auch alleine": "herz", "„Muas ma spuin“": "gras",
-    "„Spui ruhig dei Solo!“": "eichel", "Läuft bei dir!": "eichel", "Koa Risiko!": "herz",
-    "Kleinvieh macht auch Mist!": "gras", "Comeback": "herz", "Nächstes Mal ein Bier weniger…": "schellen",
-    "A Herz hot a jeder": "herz", "On fire": "eichel", "Pechsträhne": "gras", "Dynamisches Duo": "herz",
-    "Erzfeind": "eichel", "A bisserl was geht immer": "gras", "Keine Chance": "schellen",
-    "Warum spiel ich eigentlich mit?": "herz", "Achterbahn": "eichel", "Schwarz gspuit!": "gras", "Tout gspuit!": "herz",
-    "Zu hoch gepokert": "schellen", "Des kimmt an d'Wand!": "eichel",
-    "Sauspiel-Profi": "schellen", "Haifischbecken": "eichel", "Kaffeekränzchen": "herz", "Wilde Runde": "gras",
+    "Des kimmt an d'Wand!": "eichel", "Tout gspuit!": "gras", "Schwarz gspuit!": "schellen",
+    "Ein Spiel und ausgesorgt!": "herz", "Sternstunde": "eichel", "Geht auch alleine": "gras",
+    "Solist": "herz", "Alle Unter!": "eichel", "On fire": "schellen", "Comeback": "eichel", "A Herz hot a jeder": "herz", "Läuft bei dir!": "gras",
+    "Sauspiel-Profi": "schellen", "Dynamisches Duo": "herz", "„Spui ruhig dei Solo!“": "eichel",
+    "Haifischbecken": "gras",
+    "Erzfeind": "eichel", "Das war teuer": "herz", "Zu hoch gepokert": "gras", "„Muas ma spuin“": "schellen",
+    "Pechsträhne": "eichel", "Achterbahn": "schellen", "Duo Infernale": "herz", "Keine Chance": "gras",
+    "Nächstes Mal ein Bier weniger…": "schellen", "Kaffeekränzchen": "eichel",
+    "Warum spiel ich eigentlich mit?": "herz",
 }
 
 
@@ -115,6 +116,22 @@ def highlights(turnier: Turnier) -> list[dict]:
 
     karten.append(_karte("Ein Spiel und ausgesorgt!", "Meiste Punkte in einem einzelnen Spiel gewonnen",
                          waehle(einzel), einzel_eintrag, vorzeichen=True))
+    # Zwischenstände über das ganze Turnier. Sternstunde: höchster Stand, je Spieler das erste Mal, dass er
+    # erreicht wurde. Achterbahn: tiefster Fall von einem Zwischenhoch über dem Startwert.
+    stand, hoechst, absturz = dict.fromkeys(namen, 0), {}, {}
+    for i, s in enumerate(spiele):
+        for name, d in s["delta"].items():
+            stand[name] += d
+            if name not in hoechst or stand[name] > hoechst[name][0]:
+                hoechst[name] = (stand[name], i)
+            hoch = hoechst[name][0]
+            if hoch > 0 and hoch - stand[name] > absturz.get(name, (0,))[0]:
+                absturz[name] = (hoch - stand[name], hoch, stand[name])
+    karten.append(_karte("Sternstunde", "Höchster Zwischenstand im ganzen Turnier",
+                         waehle({n: w for n, (w, _) in hoechst.items()}),
+                         lambda n: {"name": n, "wert": hoechst[n][0], "detail": _spiel_detail(spiele[hoechst[n][1]])},
+                         vorzeichen=True))
+
     karten.append(_karte("Das war teuer", "Meiste Punkte in einem einzelnen Spiel verloren",
                          waehle({k: d for k, d in einzel.items() if d < 0}, groesste=False), einzel_eintrag,
                          vorzeichen=True))
@@ -135,25 +152,12 @@ def highlights(turnier: Turnier) -> list[dict]:
     ]:
         karten.append(_karte(titel, erklaerung, waehle(werte), spieler_eintrag(werte)))
 
-    laufende_punkte = dict.fromkeys(namen, 0)
-    for s in spiele:
-        wert = wertung.spielwert(turnier.tarife, s["art"], s["stufe"], s["laufende"])
-        for name, d in s["delta"].items():
-            if d > 0:  # brutto: nur Laufende aus gewonnenen Spielen
-                laufende_punkte[name] += (d // wert * s["laufende"] * turnier.tarife["laufende"]
-                                          * wertung.faktor(turnier.tarife, s["stufe"]))
-    karten.append(_karte("Läuft bei dir!", "Meiste Punkte allein durch Laufende bekommen",
-                         waehle(laufende_punkte), spieler_eintrag(laufende_punkte)))
-
-    if beendet:
-        soli = zaehle(eigenes(*SOLI))
-        karten.append(_karte("Koa Risiko!", "Wenigste Farbsoli und Wenzen gespielt",
-                             waehle(soli, groesste=False), spieler_eintrag(soli)))
-
-    kleinvieh = zaehle(lambda s, name, d: d > 0 and s["art"] == wertung.SAUSPIEL
-                       and s["stufe"] == wertung.STUFEN[0] and s["laufende"] == 0)
-    karten.append(_karte("Kleinvieh macht auch Mist!", "Meiste Sauspiele ohne Schneider und Laufende gewonnen",
-                         waehle(kleinvieh), spieler_eintrag(kleinvieh)))
+    # Wer die Laufenden hatte, steht nicht im Spiel, daher werden die Gewinner genannt
+    laufende = {i: s["laufende"] for i, s in enumerate(spiele)}
+    karten.append(_karte("Läuft bei dir!", "Meiste Laufende in einem Spiel", waehle(laufende),
+                         lambda i: {"name": " & ".join(n for n, d in spiele[i]["delta"].items() if d > 0),
+                                    "wert": laufende[i], "detail": _spiel_detail(spiele[i])},
+                         einheit=" Laufende"))
 
     # --- Rundenvergleich: nur Runden, die für den Spieler beendet sind ---
     ergebnisse = defaultdict(dict)
@@ -187,12 +191,14 @@ def highlights(turnier: Turnier) -> list[dict]:
         karten.append(_karte(titel, erklaerung, waehle(serien), spieler_eintrag(serien)))
 
     # --- Paare ---
-    duos = Counter()
-    for s in spiele:
-        if s["art"] == wertung.SAUSPIEL:
-            duos.update(combinations(sorted(n for n, d in s["delta"].items() if d > 0), 2))
-    karten.append(_karte("Dynamisches Duo", "Meiste gemeinsam gewonnene Sauspiele", waehle(duos),
-                         lambda paar: {"name": " & ".join(paar), "wert": duos[paar], "detail": ""}))
+    for titel, erklaerung, gewonnen in [("Dynamisches Duo", "Meiste gemeinsam gewonnene Sauspiele", True),
+                                        ("Duo Infernale", "Meiste gemeinsam verlorene Sauspiele", False)]:
+        duos = Counter()
+        for s in spiele:
+            if s["art"] == wertung.SAUSPIEL:
+                duos.update(combinations(sorted(n for n, d in s["delta"].items() if (d > 0) == gewonnen), 2))
+        karten.append(_karte(titel, erklaerung, waehle(duos),
+                             lambda paar, duos=duos: {"name": " & ".join(paar), "wert": duos[paar], "detail": ""}))
 
     bezahlt = defaultdict(float)
     for s in spiele:
@@ -208,9 +214,6 @@ def highlights(turnier: Turnier) -> list[dict]:
         return s["stufe"] == wertung.TOUT and s["delta"][s["solist"]] > 0
 
     geschneidert = zaehle(lambda s, name, d: d < 0 and (s["stufe"] in SCHNEIDER_ODER_SCHWARZ or tout_gewonnen(s)))
-    if beendet:
-        karten.append(_karte("A bisserl was geht immer", "Am seltensten Schneider oder Schwarz gespielt worden",
-                             waehle(geschneidert, groesste=False), spieler_eintrag(geschneidert)))
     karten.append(_karte("Keine Chance", "Am häufigsten Schneider oder Schwarz gespielt worden",
                          waehle(geschneidert), spieler_eintrag(geschneidert)))
 
@@ -221,15 +224,9 @@ def highlights(turnier: Turnier) -> list[dict]:
                              spieler_eintrag(gesamt), vorzeichen=True))
 
     # --- Weitere ---
-    spannen = {}
-    for tr in tischrunden:
-        verlauf = tr.punkte_verlauf(turnier.startpunkte)
-        for name in tr.spieler:
-            werte = [stand[name] for stand in verlauf]
-            spannen[(name, tr.runde)] = max(werte) - min(werte)
-    karten.append(_karte("Achterbahn", "Größte Spanne zwischen Höchst- und Tiefststand in einer Runde",
-                         waehle(spannen),
-                         lambda k: {"name": k[0], "wert": spannen[k], "detail": f"Runde {k[1]}"}))
+    karten.append(_karte("Achterbahn", "Tiefster Absturz von einem Zwischenhoch", waehle({n: a[0] for n, a in absturz.items()}),
+                         lambda n: {"name": n, "wert": absturz[n][0],
+                                    "detail": f"von {absturz[n][1]:+} auf {absturz[n][2]:+}"}))
 
     schwarz = zaehle(lambda s, name, d: d > 0 and s["stufe"] == "Schwarz")
     karten.append(_karte("Schwarz gspuit!", "Meiste Spiele schwarz gewonnen", waehle(schwarz),
@@ -273,16 +270,14 @@ def highlights(turnier: Turnier) -> list[dict]:
         karten.append(_karte("Kaffeekränzchen",
                              "Tisch, an dem in einer Runde die wenigsten Punkte den Besitzer wechselten",
                              waehle(umsatz, groesste=False), tisch_eintrag(umsatz)))
-    wild = {(tr.runde, tr.tisch): sum(s["spielart"] in SOLI for s in tr.spiele) for tr in tischrunden}
-    karten.append(_karte("Wilde Runde", "Tisch mit den meisten Farbsoli und Wenzen in einer Runde",
-                         waehle(wild), tisch_eintrag(wild)))
 
     if beendet:
-        # Siegerehrung zuerst: die ersten drei Ränge, bei Gleichstand auch mehr Spieler
+        # Siegerehrung: die ersten drei Ränge, bei Gleichstand auch mehr Spieler
         sieger = [e for e in auswertung.rangliste(turnier) if e["rang"] <= 3]
-        karten.insert(0, {"titel": "Siegerehrung", "erklaerung": "Die Besten des Turniers", "farbe": FARBEN["Siegerehrung"],
+        karten.append({"titel": "Siegerehrung", "erklaerung": "Die Besten des Turniers", "farbe": FARBEN["Siegerehrung"],
                           "eintraege": [{"name": e["name"], "wert": e["gesamt"], "detail": None, "rang": e["rang"]}
                                         for e in sieger],
                           "vorzeichen": True, "einheit": ""})
 
-    return [k for k in karten if k]
+    reihenfolge = list(FARBEN)
+    return sorted((k for k in karten if k), key=lambda k: reihenfolge.index(k["titel"]))
