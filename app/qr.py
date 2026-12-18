@@ -70,13 +70,17 @@ def druckseite(titel: str, zettel: list[str]) -> str:
 <style>
 {_schriften_css()}
   body {{ font-family: 'Vollkorn', Georgia, serif; color: #2b2118; margin: 0; }}
-  section {{ position: relative; break-inside: avoid; background: #f6f0e1; border: 3px double #1e4d0f;
+  /* Abstand als padding der Hülle: Ränder (margin) kürzt der Browser am Seitenanfang weg, und mit
+     ihnen die äußere Linie (outline) des Zettels */
+  .zettel {{ break-inside: avoid; padding: 6px; margin-bottom: 1cm; }}
+  section {{ position: relative; background: #f6f0e1; border: 3px double #1e4d0f;
             outline: 1px solid #1e4d0f; outline-offset: 4px; border-radius: 14px; padding: 0.7cm 1cm 0.5cm;
-            margin: 5px 5px 1cm; text-align: center;
+            text-align: center;
             -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
   h1 {{ font-family: 'Grenze Gotisch', serif; font-weight: 600; font-size: 2.4rem; color: #143808; margin: 0 0 0.3cm; }}
-  .codes {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 1cm; }}
-  figure {{ margin: 0; width: 5.5cm; }}
+  /* Alle Codes eines Zettels in einer Zeile, bei mehr Codes werden sie kleiner statt umzubrechen */
+  .codes {{ display: flex; justify-content: center; align-items: flex-end; gap: 0.8cm; }}
+  figure {{ margin: 0; flex: 0 1 5.5cm; min-width: 0; }}
   figcaption {{ font-family: 'Grenze Gotisch', serif; font-weight: 600; font-size: 1.6rem; color: #cb2714;
                margin-bottom: 0.1cm; }}
   figure img {{ display: block; width: 100%; border-radius: 8px; }}
@@ -86,7 +90,7 @@ def druckseite(titel: str, zettel: list[str]) -> str:
   .lo {{ top: 0.4cm; left: 0.5cm; }} .ro {{ top: 0.4cm; right: 0.5cm; }}
   .lu {{ bottom: 0.4cm; left: 0.5cm; }} .ru {{ bottom: 0.4cm; right: 0.5cm; }}
 </style>
-{''.join(zettel)}
+{''.join(f'<div class="zettel">{z}</div>' for z in zettel)}
 """
 
 
