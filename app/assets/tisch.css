@@ -44,6 +44,16 @@
   transform: translateY(-2px);
 }
 
+/* Sitzplatzwahl: gesperrte Plätze abgeblendet, der nächste freie hervorgehoben (Reihenfolge: seiten/tisch.py) */
+.kachel:has(.dash-dropdown:disabled) {
+  opacity: 0.45;
+}
+
+.kachel:has(.dash-dropdown:not(:disabled) .dash-dropdown-placeholder) {
+  border-color: var(--sk-schellen);
+  box-shadow: inset 0 0 0 5px var(--sk-karte), inset 0 0 0 7px var(--sk-schellen), 0 3px 10px rgba(224, 180, 0, 0.35);
+}
+
 .kachel .ecke {
   position: absolute;
   height: 1.3rem;

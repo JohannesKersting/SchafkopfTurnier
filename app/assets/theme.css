@@ -617,10 +617,64 @@ html.hl-offen {
   padding-top: 0.4rem;
 }
 
+/* Nummern zu den Markierungen im Screenshot (tools/anleitung_bilder.py setzt dieselben) */
+.marken-liste {
+  list-style: none;
+  padding: 0;
+}
+
+.marken-liste li {
+  position: relative;
+  margin-bottom: 0.6rem;
+  padding-left: 2.2em;
+}
+
+.marken-liste .marke {
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+}
+
+.marke {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: var(--sk-tanne-dunkel);
+  color: var(--sk-karte);
+  font-weight: 700;
+  font-size: 0.85em;
+  font-variant-numeric: lining-nums;
+  vertical-align: 0.1em;
+}
+
 .handy-bilder {
   display: flex;
   gap: 1.5rem;
   justify-content: center;
+}
+
+/* Ausschnitte aus der Tischseite nebeneinander, mit Erklärung darunter */
+.ausschnitte {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+}
+
+.ausschnitte figure {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1rem, 1.4vw, 1.5rem);
+}
+
+.ausschnitt {
+  width: min(19rem, 17vw);
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(43, 33, 24, 0.25);
+  margin-bottom: 0.75rem;
 }
 
 /* Screenshots im Handyrahmen */
@@ -632,18 +686,19 @@ html.hl-offen {
   box-shadow: 0 0.5rem 1.5rem rgba(43, 33, 24, 0.25);
 }
 
-/* Der Tischzettel ist ein Blatt Papier, kein Handy */
-.handy[src*="qr_zettel"] {
-  height: auto;
-  width: min(36rem, 40vw);
-  border: none;
-  border-radius: 0;
-  box-shadow: 0 0.3rem 1rem rgba(43, 33, 24, 0.2);
+/* Vollkorn statt Gotisch: Großbuchstaben sind in der Gotisch kaum lesbar */
+.wlan-titel {
+  font-family: 'Vollkorn', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: clamp(1.6rem, 2.2vw, 2.6rem);
+  color: var(--sk-tanne-dunkel);
+  margin-bottom: 0.3rem;
 }
 
 .wlan-qr {
-  height: max(16rem, calc(100vh - 28rem));
-  max-height: 34rem;
+  height: max(16rem, calc(100vh - 32rem));
+  max-height: 32rem;
   border-radius: 0.6rem;
   box-shadow: 0 0.3rem 1rem rgba(43, 33, 24, 0.2);
 }
@@ -699,12 +754,21 @@ html.hl-offen {
     border-radius: 1rem;
   }
 
-  .handy-bilder .handy:not(:only-child) {
-    width: 47%;
+  .ausschnitte {
+    gap: 0.5rem;
   }
 
-  .handy[src*="qr_zettel"] {
+  .ausschnitt {
     width: 100%;
+  }
+
+  .ausschnitte figure {
+    flex: 1;
+    font-size: 0.8rem;
+  }
+
+  .handy-bilder .handy:not(:only-child) {
+    width: 47%;
   }
 
   /* Knöpfe über der Folie, damit sie nicht mit der Länge der Folie springen */

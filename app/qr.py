@@ -118,7 +118,8 @@ def tischzettel_seite(turnier: Turnier, wlan_code: str | None = None, wlan_zugan
     ecken = ecken_html()
     zettel = []
     for tisch in turnier.tische:
-        codes = [f'<figure><figcaption style="color: {QR_FARBE}">WLAN</figcaption>'
+        codes = [f'<figure><figcaption style="color: {QR_FARBE}; font-family: Vollkorn, serif; font-weight: 700; '
+                                f'letter-spacing: 0.08em; font-size: 1.4rem">WLAN</figcaption>'
                                 f'<img src="{wlan_code}"></figure>'] if wlan_code else []
         codes += [f'<figure><figcaption>Runde {runde}</figcaption><img src="{quote(qr_dateiname(tisch, runde))}">'
                   f'</figure>' for runde in range(1, turnier.runden + 1)]

@@ -17,6 +17,21 @@ def handy(*bilder: str):
     return html.Div([html.Img(src=f"{BILDER}{b}.png", className="handy") for b in bilder], className="handy-bilder")
 
 
+def ausschnitte(*bilder: tuple):
+    """Ausschnitte aus der Tischseite nebeneinander, je (Bild, Überschrift, Erklärung)."""
+    return html.Div([
+        html.Figure([
+            html.Img(src=f"{BILDER}{b}.png", className="ausschnitt", alt=titel),
+            html.Figcaption([html.Strong(titel), html.Br(), erklaerung]),
+        ]) for b, titel, erklaerung in bilder
+    ], className="ausschnitte")
+
+
+def marke(nummer: int):
+    """Nummer wie im Screenshot, verbindet Erklärung und Element."""
+    return html.Span(nummer, className="marke")
+
+
 def folie(titel: str, farbe: str, text: list, bilder=(), teil: str = "", rechts=None):
     """Text links, rechts Handy-Screenshots (bilder) oder etwas anderes (rechts)."""
     inhalt = html.Div([
@@ -38,7 +53,11 @@ def konzept(turnier: Turnier):
         schritt_wlan = ["Ins Turnier-WLAN: diesen Code mit der Handykamera scannen."]
         zugang = html.P(["WLAN ", html.Strong(name)] + ([" · Passwort ", html.Strong(passwort)] if passwort else []),
                         className="text-muted")
-        rechts = html.Img(src=wlan.qr_bild_url(name, passwort), className="wlan-qr", alt=f"WLAN {name}")
+        # Beschriftet, damit ihn keiner mit dem Tisch-Code verwechselt
+        rechts = html.Figure([
+            html.Figcaption("WLAN", className="wlan-titel"),
+            html.Img(src=wlan.qr_bild_url(name, passwort), className="wlan-qr", alt=f"WLAN {name}"),
+        ], className="text-center m-0")
     else:
         schritt_wlan, zugang, rechts = ["Mit dem Handy ins Turnier-WLAN."], None, None
     return folie("So funktioniert's", "eichel", [
@@ -101,44 +120,56 @@ def bedienung(turnier: Turnier) -> list:
     teil = "Am Tisch"
     return [
         konzept(turnier),
-        folie("QR-Code scannen", "gras", [
-            html.P("Auf jedem Tisch liegt ein Zettel mit einem QR-Code pro Runde."),
-            html.P(["Scannt den Code ", html.Strong("eurer aktuellen Runde"),
-                    " mit der Handykamera. Eine App braucht ihr nicht."]),
-            html.P("Das Handy muss dafür im WLAN des Turniers sein.", className="text-muted"),
-        ], ["qr_zettel"], teil),
         folie("Tisch anlegen", "herz", [
-            html.P("Wer zuerst scannt, trägt ein, wer wo sitzt."),
-            html.P([html.Strong("Platz 1 oben links"), ", dann im Uhrzeigersinn. Platz 1 gibt das erste Spiel."]),
-            html.P("Dann „Tisch starten“."),
+            html.P("Der Schreiber trägt ein, wer wo sitzt."),
+            html.P([html.Strong("Im Uhrzeigersinn"), ", angefangen bei der Person links von ihm. Sich selbst trägt "
+                    "er zuletzt ein. Das nächste Feld wird jeweils freigeschaltet."]),
+            html.P("Platz 1 gibt das erste Spiel. Dann „Tisch starten“."),
         ], ["tisch_anlegen"], teil),
-        folie("Der Spielstand", "schellen", [
-            html.P("Jeder Spieler hat eine Kachel mit seinem Punktestand. Der Geber ist markiert."),
-            html.P("Oben steht, welches Spiel als Nächstes eingetragen wird."),
-        ], ["spielstand"], teil),
-        folie("Gewinner antippen", "eichel", [
-            html.P("Nach jedem Spiel die Gewinner antippen:"),
+        folie("Der Tisch auf einen Blick", "schellen", [
+            # Die Nummern stehen auch im Screenshot, gesetzt von tools/anleitung_bilder.py
             html.Ul([
-                html.Li([html.Strong("2 Gewinner: "), "Sauspiel"]),
-                html.Li([html.Strong("1 Gewinner: "), "gewonnenes Solo oder Wenz"]),
-                html.Li([html.Strong("3 Gewinner: "), "verlorenes Solo oder Wenz"]),
-            ]),
-            html.P("Dann „Punkte eintragen“."),
-        ], ["gewinner"], teil),
+                html.Li([marke(1), html.Strong("Runde und Spiel: "), "welches Spiel als Nächstes eingetragen wird"]),
+                html.Li([marke(2), html.Strong("Punktestand "), "jedes Spielers"]),
+                html.Li([marke(3), html.Strong("Geber: "), "wandert nach jedem Spiel im Uhrzeigersinn weiter"]),
+            ], className="marken-liste"),
+        ], ["spielstand"], teil),
+        folie("Spielergebnisse eintragen", "eichel", [
+            html.P("Nach jedem Spiel die Gewinner antippen, dann „Punkte eintragen“."),
+        ], teil=teil, rechts=ausschnitte(
+            ("gewinner_sauspiel", "2 Gewinner", "Sauspiel"),
+            ("gewinner_solo", "1 Gewinner", "Solo oder Wenz gewonnen"),
+            ("gewinner_verloren", "3 Gewinner", "Solo oder Wenz verloren"),
+        )),
         folie("Sauspiel eintragen", "gras", [
-            html.P("Schneider oder Schwarz wählen und die Laufenden angeben."),
-            html.P("Unten seht ihr sofort, wie sich die Punkte ändern. Passt alles: „Bestätigen“."),
+            html.Ul([
+                html.Li([marke(1), "Bei Bedarf ", html.Strong("Schneider"), " oder ", html.Strong("Schwarz"),
+                         " wählen"]),
+                html.Li([marke(2), html.Strong("Laufende"), " wählen, auch wenn die Gegenspieler sie hatten"]),
+                html.Li([marke(3), "Die ", html.Strong("Punkte"), " prüfen"]),
+                html.Li([marke(4), html.Strong("Bestätigen")]),
+            ], className="marken-liste"),
         ], ["sauspiel"], teil),
         folie("Solo und Wenz eintragen", "herz", [
-            html.P("Erst Solo oder Wenz wählen, dann wie beim Sauspiel Schneider, Schwarz, Tout oder Sie "
-                   "und die Laufenden."),
-            html.P(["War es ein Herzsolo, den Knopf ", deko.farb_icon("herz"), " Herzsolo antippen."]),
+            html.Ul([
+                html.Li([marke(1), html.Strong("Solo"), " oder ", html.Strong("Wenz"), " wählen"]),
+                html.Li([marke(2), "Bei Bedarf ", html.Strong("Schneider, Schwarz, Tout"), " oder ",
+                         html.Strong("Sie"), " wählen"]),
+                html.Li([marke(3), html.Strong("Laufende"), " wählen, auch wenn die Gegenspieler sie hatten"]),
+                html.Li([marke(4), html.Strong("Herzsolo"), " antippen, nur beim Farbsolo in Herz"]),
+                html.Li([marke(5), "Die ", html.Strong("Punkte"), " prüfen"]),
+                html.Li([marke(6), html.Strong("Bestätigen")]),
+            ], className="marken-liste"),
         ], ["solo_oder_wenz", "solo"], teil),
         folie("Verlauf und Korrektur", "schellen", [
-            html.P("Im Spielverlauf stehen alle Spiele der Runde mit den Punkten."),
-            html.P(["Falsch eingetragen? ", html.Strong("„Letztes Spiel rückgängig“"),
-                    " löscht das letzte Spiel, dann einfach neu eintragen."]),
-        ], ["verlauf"], teil),
+            html.Ul([
+                html.Li([marke(1), html.Strong("Spielverlauf"), " öffnen"]),
+                html.Li([marke(2), "Dort stehen alle Spiele der Runde mit den Punkten"]),
+                html.Li([marke(3), "Falsch eingetragen? ", html.Strong("Letztes Spiel rückgängig"),
+                         ", dann neu eintragen"]),
+            ], className="marken-liste"),
+            html.P("Bei Problemen einfach an die Turnierleitung wenden 🙂"),
+        ], ["korrektur", "verlauf"], teil),
         folie("Ende der Runde", "eichel", [
             html.P("Nach dem letzten Spiel ist die Runde beendet."),
             html.P("Dann zum Tisch der nächsten Runde und dort den Code der nächsten Runde scannen."),

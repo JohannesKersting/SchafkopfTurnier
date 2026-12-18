@@ -75,15 +75,17 @@ def setup_ansicht(turnier: Turnier, runde: int):
     frei = freie_spieler(turnier, runde)
     sitze = [
         kachel([
-            html.Div(f"Platz {i + 1}" + (" · gibt zuerst" if i == 0 else ""), className="small text-muted"),
+            html.Div(f"Platz {i + 1}" + {0: " · gibt zuerst", 3: " · du"}.get(i, ""), className="small text-muted"),
+            # Nur der nächste Platz im Uhrzeigersinn ist frei, siehe clientside_callback unten
             dcc.Dropdown(id={"type": "tisch-sitz", "index": i}, options=frei, searchable=True,
-                         placeholder="Wählen…", className="text-start"),
+                         placeholder="Wählen…", className="text-start", disabled=i > 0),
         ], sitz=i)
         for i in range(4)
     ]
     return [
         html.P(f"Runde {runde}: Wer sitzt am Tisch?", className="text-center fw-bold"),
-        html.P("Plätze im Uhrzeigersinn, oben links beginnt.", className="text-center small text-muted"),
+        html.P("Im Uhrzeigersinn, beginnend links von dir. Du selbst kommst zuletzt.",
+               className="text-center small text-muted"),
         dcc.Store(id="tisch-frei", data=frei),
         raster(sitze),
         btn("Tisch starten", "anlegen", color="primary", size="lg", className="w-100 mt-3"),
@@ -381,13 +383,21 @@ clientside_callback(
 )
 
 
-# Ein Spieler, der auf einem Platz gewählt ist, verschwindet aus den anderen Dropdowns. Läuft im Browser,
-# damit eine verspätete Server-Antwort nicht ein gerade geöffnetes Dropdown zurücksetzt.
+# Ein Spieler, der auf einem Platz gewählt ist, verschwindet aus den anderen Dropdowns. Ein Platz wird erst
+# auswählbar, wenn alle Plätze davor besetzt sind: So geht die Eingabe im Uhrzeigersinn und nicht wie beim Lesen
+# Zeile für Zeile, sonst stimmt die Geber-Reihenfolge nicht. Läuft im Browser, damit eine verspätete
+# Server-Antwort nicht ein gerade geöffnetes Dropdown zurücksetzt.
 clientside_callback(
     """function(werte, frei) {
-        return werte.map(eigener => frei.filter(s => s === eigener || !werte.includes(s)));
+        // Die Werte kommen in Seitenreihenfolge (Zeile für Zeile), die Sitznummer steht in der ID
+        const sitz = dash_clientside.callback_context.inputs_list[0].map(e => e.id.index);
+        return [
+            werte.map(eigener => frei.filter(s => s === eigener || !werte.includes(s))),
+            sitz.map(i => werte.some((w, j) => sitz[j] < i && !w)),
+        ];
     }""",
     Output({"type": "tisch-sitz", "index": ALL}, "options"),
+    Output({"type": "tisch-sitz", "index": ALL}, "disabled"),
     Input({"type": "tisch-sitz", "index": ALL}, "value"),
     State("tisch-frei", "data"),
     prevent_initial_call=True,
