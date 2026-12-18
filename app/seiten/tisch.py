@@ -224,9 +224,10 @@ def ende_ansicht(turnier: Turnier, tr, ui: dict):
         html.Div([
             html.P("Turnier beendet. Danke fürs Spielen!", className="text-center mt-3") if letzte else None,
             verlauf_knopf(),
-            btn("Letztes Spiel rückgängig", "frage", "rueckgaengig", color="link", size="sm",
-                className="w-100 mt-2 text-muted"),
-        ]) if ui.get("phase") != "frage" else html.Div(frage(ui["frage"], tr)),
+            # Nach Rundenende ändert der Tisch nichts mehr, siehe spiel_zuruecknehmen
+            html.P("Fehler entdeckt? Bitte an die Turnierleitung wenden.",
+                   className="text-center text-muted small mt-2"),
+        ]),
     ]
 
 
@@ -302,8 +303,7 @@ def aktion(_, sitze, ui):
         if aktion in ("bestaetigen", "zusammengeworfen", "rueckgaengig"):
             tr = aktuellen_stand_pruefen(turnier, ui)
             if aktion == "rueckgaengig":
-                turnier.letztes_spiel_entfernen(tr)
-                meldung, farbe = f"Spiel {len(tr.spiele)} gelöscht.", "warning"
+                meldung, farbe = spiel_zuruecknehmen(turnier, tr), "warning"
             elif aktion == "zusammengeworfen":
                 turnier.spiel_eintragen(tr, [], wertung.ZUSAMMENGEWORFEN)
                 meldung, farbe = f"Spiel {tr.naechstes_spiel} zusammengeworfen.", "success"
@@ -343,6 +343,15 @@ def aktion(_, sitze, ui):
         meldung, ui = str(e), zuruecksetzen(ui)
 
     return ansicht(turnier, ui, meldung, farbe), ui
+
+
+def spiel_zuruecknehmen(turnier: Turnier, tr) -> str:
+    """Nur solange die Runde läuft: Ist sie beendet, kann am Tisch niemand mehr Ergebnisse ändern, auch nicht
+    von einer veralteten Ansicht aus, auf der der Knopf noch zu sehen ist. Korrekturen macht dann die Turnierleitung."""
+    if turnier.runde_beendet(tr):
+        raise TurnierFehler("Die Runde ist beendet. Fehler bitte der Turnierleitung melden.")
+    turnier.letztes_spiel_entfernen(tr)
+    return f"Spiel {len(tr.spiele)} gelöscht."
 
 
 def sie_gekoppelt(ui: dict, geaendert: str) -> None:

@@ -74,3 +74,22 @@ def test_veralteter_stand(turnier):
     ui["gesehen"] = 5
     with pytest.raises(t.TurnierFehler, match="inzwischen verändert"):
         tisch.aktuellen_stand_pruefen(turnier, ui)
+
+
+def test_nach_rundenende_nichts_mehr_zuruecknehmen(turnier):
+    tr = turnier.tisch_anlegen(1, "Ober", list("ABCD"))
+    turnier.spiel_eintragen(tr, ["A", "B"], wertung.SAUSPIEL)
+    ende = texte(tisch.ansicht(turnier, {"turnier": "T", "tisch": "Ober", "runde": 1}))
+    assert "rückgängig" not in ende and "Turnierleitung" in ende
+    # Auch eine alte Ansicht, auf der der Knopf noch zu sehen war, kann nichts mehr löschen
+    with pytest.raises(t.TurnierFehler, match="Turnierleitung"):
+        tisch.spiel_zuruecknehmen(turnier, turnier.tischrunde(1, "Ober"))
+    assert len(turnier.tischrunde(1, "Ober").spiele) == 1
+
+
+def test_waehrend_der_runde_zuruecknehmen(turnier, monkeypatch):
+    monkeypatch.setattr(turnier, "spiele_pro_runde", 2)
+    tr = turnier.tisch_anlegen(1, "Ober", list("ABCD"))
+    turnier.spiel_eintragen(tr, ["A", "B"], wertung.SAUSPIEL)
+    assert tisch.spiel_zuruecknehmen(turnier, turnier.tischrunde(1, "Ober")) == "Spiel 1 gelöscht."
+    assert turnier.tischrunde(1, "Ober").spiele == []
