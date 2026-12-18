@@ -181,7 +181,7 @@ def qr_rueckseite(turnier: Turnier, tisch: str, runde: int):
                 html.P("QR-Code fehlt, bitte im Admin erzeugen.", className="text-muted mt-2")]
     # Änderungszeit als Parameter, damit neu erzeugte Codes nicht aus dem Browser-Cache kommen
     src = f"/_qr/{quote(turnier.name)}/{quote(qr.qr_dateiname(tisch, runde))}?v={os.stat(pfad).st_mtime_ns}"
-    return [html.Img(src=src, className="tisch-qr")]  # Das PNG enthält Tisch und Runde schon
+    return [html.H5(f"{tisch} · Runde {runde}", className="karten-titel"), html.Img(src=src, className="tisch-qr")]
 
 
 def tisch_uebersicht(turnier: Turnier):

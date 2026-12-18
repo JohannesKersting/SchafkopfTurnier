@@ -41,4 +41,4 @@ tarife:
   tout: 2
   sie: 4
 zusammenwerfen_erlaubt: false
-basis_url: http://192.168.0.205:8050
+basis_url: http://172.20.10.2:8050
