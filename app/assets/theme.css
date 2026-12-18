@@ -522,3 +522,82 @@ html.hl-offen {
     height: 2.5rem;
   }
 }
+
+/* Pokale für die ersten drei, wenn das Turnier beendet ist. Das SVG dient als Maske, die Farbe kommt von hier. */
+.pokal {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-left: 0.3em;
+  vertical-align: -0.15em;
+  -webkit-mask: url(icons/pokal.svg) center / contain no-repeat;
+  mask: url(icons/pokal.svg) center / contain no-repeat;
+}
+
+.pokal-1 {
+  background: linear-gradient(135deg, #f7dc6f, #c99a06);
+}
+
+.pokal-2 {
+  background: linear-gradient(135deg, #d9dee2, #6f7a82);
+}
+
+.pokal-3 {
+  background: linear-gradient(135deg, #e6a875, #9c5a24);
+}
+
+/* --- Ausdruck (Strg+P): Rangliste fürs Archiv, quer, ohne Reiter, mit Datum --- */
+
+.druck-datum {
+  display: none;
+}
+
+@page {
+  size: A4 landscape;
+  margin: 0.8cm;
+}
+
+@media print {
+  html, body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .turnier-reiter {
+    display: none !important;
+  }
+
+  .seiten-kopf {
+    margin: 0 0 0.25rem;
+  }
+
+  .seiten-kopf .titel {
+    font-size: 2rem;
+  }
+
+  .druck-datum {
+    display: block;
+    text-align: center;
+    font-family: 'Grenze Gotisch', serif;
+    font-size: 1.2rem;
+    color: var(--sk-tinte-hell);
+    margin: -0.25rem 0 0.75rem;
+  }
+
+  .table-responsive {
+    overflow: visible;
+  }
+
+  .rangliste {
+    font-size: 9pt;
+    margin-bottom: 0.25rem;
+  }
+
+  .rangliste > :not(caption) > * > * {
+    padding: 0.12rem 0.3rem;
+  }
+
+  .rangliste tr {
+    break-inside: avoid;
+  }
+}

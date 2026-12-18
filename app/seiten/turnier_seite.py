@@ -1,6 +1,8 @@
 """Hauptseite für den Bildschirm: Rangliste, Punkteverlauf und Tischübersicht, aktualisiert sich selbst."""
 
+import glob
 import os
+from datetime import datetime
 from urllib.parse import quote
 
 import dash_bootstrap_components as dbc
@@ -56,24 +58,42 @@ def gew_verl(eintrag: dict, schluessel: str):
             html.Span(verloren, className="negativ" if verloren else "")]
 
 
+def letztes_spiel_datum(turnier: Turnier) -> str | None:
+    """Datum der zuletzt geänderten Spieldatei, für den Ausdruck der Rangliste."""
+    zeiten = [os.path.getmtime(d) for d in glob.glob(os.path.join(glob.escape(turnier.pfad), "runde*_spiele.tsv"))]
+    return datetime.fromtimestamp(max(zeiten)).strftime("%d.%m.%Y") if zeiten else None
+
+
+def pokal(rang: int):
+    """Gold, Silber oder Bronze für die ersten drei, gefärbt in theme.css."""
+    if rang > 3:
+        return None
+    return html.Span(className=f"pokal pokal-{rang}", title=f"{rang}. Platz")
+
+
 def rangliste_tabelle(turnier: Turnier):
     eintraege = auswertung.rangliste(turnier)
     if not eintraege:
         return html.P("Noch keine Tische angelegt.", className="text-muted")
     runden = range(1, turnier.runden + 1)
+    tischrunden = [tr for r in runden for tisch in turnier.tische if (tr := turnier.tischrunde(r, tisch))]
+    beendet = highlights.turnier_beendet(turnier, tischrunden)
     kopf = html.Thead(html.Tr(
-        [html.Th("Rang"), html.Th("Name")] + [html.Th(f"Runde {r}") for r in runden] +
-        [html.Th("Gesamt"), html.Th([deko.farb_icon("herz"), " Herzsoli"]), html.Th("Sauspiele"),
+        [html.Th("Rang"), html.Th("Name"), html.Th("Gesamt")] + [html.Th(f"Runde {r}") for r in runden] +
+        [html.Th([deko.farb_icon("herz"), " Herzsoli"]), html.Th("Sauspiele"),
          html.Th("Solo eigen"), html.Th("Solo fremd"), html.Th("Wenz eigen"), html.Th("Wenz fremd")]
     ))
     zeilen = [html.Tr(
-        [html.Td(e["rang"]), html.Td(e["name"])] +
+        [html.Td([e["rang"], pokal(e["rang"]) if beendet else None]), html.Td(e["name"]),
+         html.Td(html.Strong(deko.wert(e["gesamt"])))] +
         [html.Td(deko.wert(e["runden"][r]) if r in e["runden"] else "") for r in runden] +
-        [html.Td(html.Strong(deko.wert(e["gesamt"]))), html.Td(e["herzsoli"]),
+        [html.Td(e["herzsoli"]),
          html.Td(gew_verl(e, "sauspiel")), html.Td(gew_verl(e, "solo_eigen")), html.Td(gew_verl(e, "solo_fremd")),
          html.Td(gew_verl(e, "wenz_eigen")), html.Td(gew_verl(e, "wenz_fremd"))]
     ) for e in eintraege]
+    datum = letztes_spiel_datum(turnier)
     return html.Div([
+        html.P(f"Stand vom {datum}" if datum else None, className="druck-datum"),  # nur im Ausdruck sichtbar
         dbc.Table([kopf, html.Tbody(zeilen)], striped=True, hover=True, size="sm",
                   className="text-nowrap rangliste"),
         html.Small("Spiele: gewonnen / verloren. Eigen: selbst gespielt, fremd: als Gegenspieler. "
@@ -236,7 +256,7 @@ def highlights_karten(turnier: Turnier):
         html.H5(k["titel"], className="karten-titel"),
         html.Small(k["erklaerung"], className="text-muted d-block"),
         html.Ul([html.Li([
-            html.Div([html.Span(e["name"]),
+            html.Div([html.Span([f'{e["rang"]}. ', e["name"], pokal(e["rang"])] if "rang" in e else e["name"]),
                       html.Small(e["detail"], className="text-muted d-block") if e["detail"] else None]),
             html.Strong(highlight_wert(e["wert"], k["vorzeichen"], k["einheit"]), className="ms-2 text-nowrap"),
         ], className="d-flex justify-content-between align-items-start") for e in k["eintraege"]],

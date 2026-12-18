@@ -1,11 +1,12 @@
 """Highlights für die Hauptseite: besondere Spiele, Spieler und Tische. Kein Dash, kein Datei-IO.
 
 Jede Karte ist ein Dict {titel, erklaerung, farbe, eintraege, vorzeichen, einheit}, jeder Eintrag
-{name, wert, detail}. Teilen sich mehr als MAX_EINTRAEGE den Bestwert, entfällt die Karte."""
+{name, wert, detail}, bei der Siegerehrung zusätzlich rang. Teilen sich mehr als MAX_EINTRAEGE den Bestwert, entfällt die Karte."""
 
 from collections import Counter, defaultdict
 from itertools import combinations
 
+import auswertung
 import wertung
 from turnier import Turnier
 
@@ -17,6 +18,7 @@ SCHNEIDER_ODER_SCHWARZ = ("Schneider", "Schwarz")
 # Farbsymbol je Karte, fest statt reihum, damit gleiche Symbole nicht untereinander stehen
 # und eine Karte ihr Symbol behält, wenn andere Karten auftauchen oder verschwinden.
 FARBEN = {
+    "Siegerehrung": "herz",
     "Ein Spiel und ausgesorgt!": "schellen", "Das war teuer": "schellen", "Solist": "gras",
     "Alle Unter!": "eichel", "Geht auch alleine": "herz", "„Muas ma spuin“": "gras",
     "„Spui ruhig dei Solo!“": "eichel", "Läuft bei dir!": "eichel", "Koa Risiko!": "herz",
@@ -274,5 +276,13 @@ def highlights(turnier: Turnier) -> list[dict]:
     wild = {(tr.runde, tr.tisch): sum(s["spielart"] in SOLI for s in tr.spiele) for tr in tischrunden}
     karten.append(_karte("Wilde Runde", "Tisch mit den meisten Farbsoli und Wenzen in einer Runde",
                          waehle(wild), tisch_eintrag(wild)))
+
+    if beendet:
+        # Siegerehrung zuerst: die ersten drei Ränge, bei Gleichstand auch mehr Spieler
+        sieger = [e for e in auswertung.rangliste(turnier) if e["rang"] <= 3]
+        karten.insert(0, {"titel": "Siegerehrung", "erklaerung": "Die Besten des Turniers", "farbe": FARBEN["Siegerehrung"],
+                          "eintraege": [{"name": e["name"], "wert": e["gesamt"], "detail": None, "rang": e["rang"]}
+                                        for e in sieger],
+                          "vorzeichen": True, "einheit": ""})
 
     return [k for k in karten if k]

@@ -119,6 +119,15 @@ def test_minimum_karten_erst_nach_turnierende(turnier):
     assert "Ein Spiel und ausgesorgt!" in k
 
 
+def test_siegerehrung_zuerst_und_erst_nach_turnierende(turnier):
+    siegerehrung = highlights.highlights(turnier)[0]
+    assert siegerehrung["titel"] == "Siegerehrung"
+    assert [(e["rang"], e["name"], e["wert"]) for e in siegerehrung["eintraege"]] == [
+        (1, "B", 190), (2, "C", -30), (3, "D", -50)]
+    turnier.letztes_spiel_entfernen(turnier.tischrunde(1, "Ober"))
+    assert "Siegerehrung" not in karten(turnier)
+
+
 def test_turnier_beendet_mit_aussetzern(tmp_path, monkeypatch):
     """Mehr Spieler als Plätze: E setzt Runde 1 aus, A setzt Runde 2 aus."""
     monkeypatch.setattr(einstellungen, "DATA_DIR", str(tmp_path))
