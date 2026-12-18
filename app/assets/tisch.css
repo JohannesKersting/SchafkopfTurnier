@@ -147,3 +147,10 @@
   z-index: 1050;
   box-shadow: 0 4px 14px rgba(43, 33, 24, 0.25);
 }
+
+/* Solange eine Antwort des Servers aussteht, keine weiteren Tipps annehmen. Jeder Tipp schickt den ganzen
+   Eingabezustand mit; ein zweiter Tipp vor der Antwort würde mit dem alten Zustand rechnen und den ersten
+   verwerfen (z. B. Schneider weg, wenn direkt danach Herzsolo getippt wird). So gilt immer, was zu sehen ist. */
+#tisch-inhalt[data-dash-is-loading="true"] {
+  pointer-events: none;
+}

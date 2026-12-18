@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Sp01	Sp18	Sp07	Sp02
+1	Sp01	Wenz	Schneider	0	Sp02		-3	-3	-3	9
+2	Sp18	Sauspiel	Schneider	0			2	-2	-2	2
+3	Sp07	Wenz	Spiel	0	Sp18		-2	6	-2	-2
+4	Sp02	Solo	Schneider	0	Sp01		9	-3	-3	-3
+5	Sp01	Solo	Spiel	0	Sp18	Sp18	2	-6	2	2
+6	Sp18	Sauspiel	Schneider	0			-2	2	2	-2
+7	Sp07	Sauspiel	Spiel	4			-5	5	-5	5
+8	Sp02	Sauspiel	Spiel	0			1	-1	1	-1
+9	Sp01	Sauspiel	Spiel	0			1	1	-1	-1
+10	Sp18	Sauspiel	Schwarz	6			9	-9	-9	9
+11	Sp07	Sauspiel	Schneider	0			-2	2	-2	2
+12	Sp02	Sauspiel	Spiel	0			-1	1	1	-1
+13	Sp01	Sauspiel	Spiel	0			-1	1	1	-1
+14	Sp18	Wenz	Spiel	0	Sp02		2	2	2	-6
+15	Sp07	Sauspiel	Schneider	0			2	-2	-2	2
+16	Sp02	Sauspiel	Spiel	0			-1	-1	1	1
+17	Sp01	Sauspiel	Spiel	5			6	6	-6	-6
+18	Sp18	Sauspiel	Spiel	0			-1	1	-1	1
+19	Sp07	Sauspiel	Spiel	0			-1	1	-1	1
+20	Sp02	Sauspiel	Spiel	3			-4	-4	4	4
+21	Sp01	Wenz	Spiel	0	Sp18		-2	6	-2	-2
+22	Sp18	Wenz	Spiel	4	Sp18		-6	18	-6	-6
+23	Sp07	Sauspiel	Spiel	4			-5	-5	5	5
+24	Sp02	Sauspiel	Spiel	0			1	-1	-1	1
+25	Sp01	Sauspiel	Schwarz	0			-3	3	3	-3
+26	Sp18	Wenz	Spiel	0	Sp02		-2	-2	-2	6
+27	Sp07	Sauspiel	Spiel	0			-1	1	-1	1
+28	Sp02	Wenz	Spiel	2	Sp18		-4	12	-4	-4
+29	Sp01	Sauspiel	Spiel	4			5	5	-5	-5
+30	Sp18	Sauspiel	Spiel	4			-5	5	5	-5
+31	Sp07	Sauspiel	Spiel	0			-1	1	1	-1
+32	Sp02	Wenz	Spiel	4	Sp02		-6	-6	-6	18

@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Sp21	Sp13	Sp12	Sp04
+1	Sp21	Sauspiel	Spiel	0			-1	1	1	-1
+2	Sp13	Sauspiel	Spiel	0			-1	1	1	-1
+3	Sp12	Solo	Spiel	0	Sp21	Sp21	-6	2	2	2
+4	Sp04	Sauspiel	Schneider	0			-2	2	2	-2
+5	Sp21	Sauspiel	Spiel	3			-4	-4	4	4
+6	Sp13	Sauspiel	Spiel	0			1	-1	1	-1
+7	Sp12	Sauspiel	Spiel	4			-5	-5	5	5
+8	Sp04	Sauspiel	Spiel	0			-1	1	1	-1
+9	Sp21	Sauspiel	Spiel	3			-4	4	-4	4
+10	Sp13	Sauspiel	Spiel	4			5	-5	-5	5
+11	Sp12	Wenz	Spiel	0	Sp21		-6	2	2	2
+12	Sp04	Sauspiel	Schneider	0			-2	2	2	-2
+13	Sp21	Sauspiel	Spiel	0			1	-1	-1	1
+14	Sp13	Solo	Spiel	0	Sp12	Sp12	-2	-2	6	-2
+15	Sp12	Sauspiel	Spiel	0			1	-1	-1	1
+16	Sp04	Sauspiel	Spiel	4			-5	5	5	-5
+17	Sp21	Sauspiel	Spiel	3			4	-4	-4	4
+18	Sp13	Sauspiel	Spiel	3			4	-4	4	-4
+19	Sp12	Sauspiel	Spiel	3			4	-4	4	-4
+20	Sp04	Sauspiel	Spiel	0			1	1	-1	-1
+21	Sp21	Sauspiel	Schneider	3			-5	5	5	-5
+22	Sp13	Sauspiel	Spiel	0			1	-1	-1	1
+23	Sp12	Sauspiel	Spiel	0			1	-1	1	-1
+24	Sp04	Sauspiel	Spiel	0			1	-1	-1	1
+25	Sp21	Sauspiel	Spiel	0			-1	-1	1	1
+26	Sp13	Solo	Spiel	0	Sp21		-6	2	2	2
+27	Sp12	Wenz	Spiel	2	Sp04		4	4	4	-12
+28	Sp04	Wenz	Spiel	0	Sp04		-2	-2	-2	6
+29	Sp21	Solo	Spiel	0	Sp13		2	-6	2	2
+30	Sp13	Sauspiel	Spiel	0			-1	1	1	-1
+31	Sp12	Sauspiel	Spiel	3			4	4	-4	-4
+32	Sp04	Sauspiel	Spiel	0			1	-1	-1	1

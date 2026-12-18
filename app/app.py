@@ -72,4 +72,7 @@ def qr_datei(turnier, datei):
 
 if __name__ == "__main__":
     debug = os.getenv("DEBUG", "False") == "True"
+    if einstellungen.BACKUP_DIR:
+        print(f"Backup zusätzlich nach {einstellungen.BACKUP_DIR}", flush=True)
+        t.alles_spiegeln()
     app.run(debug=debug, host="0.0.0.0", port=einstellungen.PORT, threaded=True)

@@ -4,9 +4,13 @@ gelesene Dateien werden anhand ihres Änderungszeitpunkts im Speicher gecacht.""
 import csv
 import io
 import os
+import queue
 import re
+import shutil
 import threading
+import traceback
 from dataclasses import dataclass, field, asdict
+from datetime import datetime
 
 import yaml
 
@@ -14,6 +18,7 @@ import einstellungen
 import wertung
 
 CONFIG_DATEI = "turnier.yaml"
+BACKUP_ORDNER = "backup"
 TRENNZEICHEN = "\t"
 SPIELE_SPALTEN = ["spiel", "geber", "spielart", "stufe", "laufende", "spieler", "herzsolo"]
 STANDARD_TARIFE = {"sauspiel": 1, "solo": 2, "schneider": 1, "laufende": 1, "tout": 2, "sie": 4}
@@ -47,11 +52,84 @@ def _gecacht(pfad: str, lader):
     return wert
 
 
-def _atomar_schreiben(pfad: str, inhalt: str) -> None:
+def _atomar_schreiben(pfad: str, inhalt: str, sichern: bool = True) -> None:
+    """Schreibt erst eine temporäre Datei und ersetzt dann die alte in einem Schritt, so ist die Datei nie halb
+    geschrieben. fsync sorgt dafür, dass der Inhalt auch nach Stromausfall auf der Platte ist."""
     tmp = pfad + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="") as f:
         f.write(inhalt)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, pfad)
+    if sichern:
+        _sichern(pfad, inhalt)
+
+
+def _sichern(pfad: str, inhalt: str) -> None:
+    """Kopie mit Zeitstempel in <Turnier>/backup/, jeder frühere Stand bleibt so erhalten. Mit BACKUP_DIR
+    zusätzlich im Hintergrund dorthin gespiegelt. Ein Fehler beim Sichern verhindert nie das Speichern."""
+    ordner, datei = os.path.split(pfad)
+    kopie = os.path.join(ordner, BACKUP_ORDNER, f"{datetime.now():%Y-%m-%d_%H-%M-%S-%f}_{datei}")
+    try:
+        os.makedirs(os.path.dirname(kopie), exist_ok=True)
+        with open(kopie, "w", encoding="utf-8", newline="") as f:
+            f.write(inhalt)
+    except OSError:
+        traceback.print_exc()
+    if einstellungen.BACKUP_DIR:
+        _spiegel_auftraege.put((einstellungen.BACKUP_DIR, pfad, kopie))
+        _spiegel_starten()
+
+
+_spiegel_auftraege: "queue.Queue[tuple[str, str, str]]" = queue.Queue()
+_spiegel_thread: threading.Thread | None = None
+
+
+_spiegel_lock = threading.Lock()
+
+
+def _spiegel_starten() -> None:
+    global _spiegel_thread
+    with _spiegel_lock:
+        if _spiegel_thread is None or not _spiegel_thread.is_alive():
+            _spiegel_thread = threading.Thread(target=_spiegeln, daemon=True, name="backup-spiegel")
+            _spiegel_thread.start()
+
+
+def _spiegeln() -> None:
+    """Arbeitet die Aufträge der Reihe nach ab: aktuelle Datei und Backup-Kopie nach BACKUP_DIR/<Turnier>/.
+    Ein langsamer oder abgezogener Stick bremst so das Eintragen nicht."""
+    while True:
+        ziel_basis, pfad, kopie = _spiegel_auftraege.get()
+        try:
+            turnier_ordner = os.path.dirname(pfad)
+            ziel = os.path.join(ziel_basis, os.path.basename(turnier_ordner))
+            os.makedirs(os.path.join(ziel, BACKUP_ORDNER), exist_ok=True)
+            shutil.copyfile(pfad, os.path.join(ziel, os.path.basename(pfad)))
+            if os.path.exists(kopie):
+                shutil.copyfile(kopie, os.path.join(ziel, BACKUP_ORDNER, os.path.basename(kopie)))
+        except OSError as e:
+            print(f"Backup nach {ziel_basis} fehlgeschlagen: {e}", flush=True)
+        finally:
+            _spiegel_auftraege.task_done()
+
+
+def alles_spiegeln() -> None:
+    """Beim Start: aktuellen Stand aller Turniere nach BACKUP_DIR, damit dort auch steht, was vorher geschrieben
+    wurde (turnier.yaml, schon gespielte Runden)."""
+    if not einstellungen.BACKUP_DIR:
+        return
+    for name in turnier_liste():
+        ordner = os.path.join(einstellungen.DATA_DIR, name)
+        for datei in sorted(os.listdir(ordner)):
+            if datei == CONFIG_DATEI or datei.endswith("_spiele.tsv"):
+                _spiegel_auftraege.put((einstellungen.BACKUP_DIR, os.path.join(ordner, datei), ""))
+    _spiegel_starten()
+
+
+def spiegel_abwarten() -> None:
+    """Wartet, bis alle Kopien nach BACKUP_DIR geschrieben sind (für Tests)."""
+    _spiegel_auftraege.join()
 
 
 def name_fehler(name: str, art: str) -> str | None:
@@ -243,7 +321,7 @@ class Turnier:
             [SPIELE_SPALTEN + tr.spieler] +
             [[spiel[s] for s in SPIELE_SPALTEN] + [spiel["punkte"][s] for s in tr.spieler] for spiel in tr.spiele]
         ))
-        _atomar_schreiben(self.tisch_datei(tr.runde, tr.tisch, "punkte"), _tsv(
+        _atomar_schreiben(self.tisch_datei(tr.runde, tr.tisch, "punkte"), sichern=False, inhalt=_tsv(
             [["spiel"] + tr.spieler] +
             [[i] + [stand[s] for s in tr.spieler] for i, stand in enumerate(tr.punkte_verlauf(self.startpunkte))]
         ))

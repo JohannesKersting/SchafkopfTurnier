@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Sp15	Sp24	Sp03	Sp06
+1	Sp15	Sauspiel	Spiel	0			-1	1	1	-1
+2	Sp24	Sauspiel	Spiel	0			-1	-1	1	1
+3	Sp03	Sauspiel	Spiel	0			1	1	-1	-1
+4	Sp06	Sauspiel	Spiel	0			-1	1	-1	1
+5	Sp15	Sauspiel	Spiel	5			-6	6	-6	6
+6	Sp24	Sauspiel	Spiel	0			1	-1	1	-1
+7	Sp03	Sauspiel	Schwarz	0			3	-3	3	-3
+8	Sp06	Solo	Schneider	4	Sp15		21	-7	-7	-7
+9	Sp15	Solo	Spiel	0	Sp03		-2	-2	6	-2
+10	Sp24	Sauspiel	Schneider	0			-2	2	2	-2
+11	Sp03	Sauspiel	Spiel	4			5	5	-5	-5
+12	Sp06	Sauspiel	Schneider	0			2	-2	-2	2
+13	Sp15	Wenz	Tout	0	Sp03		-4	-4	12	-4
+14	Sp24	Sauspiel	Spiel	0			1	1	-1	-1
+15	Sp03	Sauspiel	Spiel	0			1	1	-1	-1
+16	Sp06	Sauspiel	Spiel	0			1	-1	-1	1
+17	Sp15	Solo	Spiel	3	Sp15		15	-5	-5	-5
+18	Sp24	Sauspiel	Schneider	0			-2	2	2	-2
+19	Sp03	Solo	Tout	0	Sp06	Sp06	4	4	4	-12
+20	Sp06	Sauspiel	Spiel	7			-8	8	-8	8
+21	Sp15	Sauspiel	Spiel	0			-1	1	1	-1
+22	Sp24	Sauspiel	Schneider	0			-2	-2	2	2
+23	Sp03	Sauspiel	Spiel	3			-4	4	4	-4
+24	Sp06	Wenz	Schneider	0	Sp06		-3	-3	-3	9
+25	Sp15	Sauspiel	Spiel	0			-1	-1	1	1
+26	Sp24	Sauspiel	Spiel	0			1	-1	-1	1
+27	Sp03	Sauspiel	Spiel	3			4	4	-4	-4
+28	Sp06	Wenz	Spiel	0	Sp06		2	2	2	-6
+29	Sp15	Wenz	Spiel	0	Sp06		2	2	2	-6
+30	Sp24	Sauspiel	Spiel	0			-1	-1	1	1
+31	Sp03	Wenz	Spiel	0	Sp03		-2	-2	6	-2
+32	Sp06	Sauspiel	Spiel	4			5	-5	-5	5
