@@ -216,7 +216,9 @@ def tisch_uebersicht(turnier: Turnier):
                                   className="d-flex justify-content-between") for n in tr.spieler]
             else:
                 fortschritt = "nicht angelegt"
-                zeilen = [html.Li(" ") for _ in range(4)]
+                # Leere Zeilen halten die Karte so hoch wie die anderen, damit der QR-Code hinten groß bleibt.
+                # Geschütztes Leerzeichen, ein normales lässt der Browser auf Höhe 0 zusammenfallen
+                zeilen = [html.Li("\u00a0") for _ in range(4)]
             vorne = deko.spielkarte(deko.farbe(i), [
                 html.H5(html.A(tisch, href=f"/{quote(turnier.name)}/{quote(tisch)}/{runde}",
                                className="text-reset text-decoration-none"), className="karten-titel"),
