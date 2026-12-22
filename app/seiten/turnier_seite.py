@@ -144,7 +144,7 @@ def verlauf_grafik(turnier: Turnier, runde: int):
                 x.append(None), y.append(None), daten.append(None)
             x.append(px), y.append(py), daten.append((r, spiel))
         # Punkt nur am Linienende, er verbindet die Linie mit ihrem Namen
-        fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", name=name, line=dict(width=2),
+        fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", name=name, line=dict(width=2, shape="spline", smoothing=0.3),
                                  marker=dict(size=[0] * (len(x) - 1) + [8]), customdata=daten,
                                  hovertemplate=f"{name} · Runde %{{customdata[0]}}, Spiel %{{customdata[1]}}"
                                                f" · %{{y}} Punkte<extra></extra>"))
