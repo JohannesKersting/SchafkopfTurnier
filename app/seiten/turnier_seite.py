@@ -119,16 +119,31 @@ def namen_entzerren(enden: list[tuple[str, int, int]], abstand: float) -> dict[s
 
 
 def runden_trennung(fig, turnier: Turnier) -> None:
-    """Bei allen Runden: jede zweite Runde hinterlegt, gestrichelte Grenzen, Rundenname oben."""
+    """Bei allen Runden: gestrichelte Grenzen, Rundenname oben."""
     n = turnier.spiele_pro_runde
     for r in range(1, turnier.runden + 1):
         von = (r - 1) * n
-        if r % 2 == 0:
-            fig.add_vrect(x0=von, x1=von + n, fillcolor="#efe4c9", opacity=0.6, line_width=0, layer="below")
         if r > 1:
             fig.add_vline(x=von, line=dict(color="#a8987a", width=1.5, dash="dash"), layer="below")
         fig.add_annotation(x=von + n / 2, y=1, yref="paper", yanchor="bottom", showarrow=False,
                            text=f"Runde {r}", font=dict(family="Grenze Gotisch, serif", size=20, color="#2b2118"))
+
+
+# Aufgehellte Farben des Blatts (Herz, Gras, Schellen, Eichel braun und blau, vgl. theme.css), dazu Rosa und Türkis.
+# Die Reihenfolge wechselt bei jedem Schritt die Familie, damit benachbarte Spieler gut unterscheidbar sind.
+# Reichen sie nicht, bekommen die weiteren Spieler dieselben Farben gestrichelt.
+LINIEN_FARBEN = ["#e0392a", "#3f9a1a", "#e8b000", "#a86b3c", "#3a6fd8",
+                 "#f07a5f", "#7cbf3a", "#f2922e", "#c99560", "#6f9be8",
+                 "#e8608c", "#2a9d8f"]
+LINIEN_STILE = ["solid", "dash", "dot"]
+TITEL_SCHRIFT = dict(family="Grenze Gotisch, serif", size=18, color="#2b2118")
+
+
+def startwert_markieren(fig, startpunkte: int, unten: float, oben: float) -> None:
+    """Linie beim Startwert, darüber leicht grün (im Plus), darunter leicht rot (im Minus)."""
+    fig.add_hrect(y0=startpunkte, y1=oben, fillcolor="#e3edd5", opacity=0.45, line_width=0, layer="below")
+    fig.add_hrect(y0=unten, y1=startpunkte, fillcolor="#f6dcd6", opacity=0.45, line_width=0, layer="below")
+    fig.add_hline(y=startpunkte, line=dict(color="#a8987a", width=1.5), layer="below")
 
 
 def verlauf_grafik(turnier: Turnier, runde: int):
@@ -136,7 +151,12 @@ def verlauf_grafik(turnier: Turnier, runde: int):
     linien = sorted(auswertung.verlauf(turnier, runde).items())
     n = turnier.spiele_pro_runde
     fig = go.Figure()
-    for name, punkte in linien:
+    # Legende nach aktuellem Stand; die Farben bleiben alphabetisch vergeben, damit sie beim Überholen nicht wechseln
+    reihenfolge = sorted(linien, key=lambda linie: (-linie[1][-1][1], linie[0]))
+    rang = {name: i for i, (name, _) in enumerate(reihenfolge)}
+    for i, (name, punkte) in enumerate(linien):
+        farbe = LINIEN_FARBEN[i % len(LINIEN_FARBEN)]
+        stil = LINIEN_STILE[i // len(LINIEN_FARBEN) % len(LINIEN_STILE)]
         # Fehlen Spiele (Runde nicht fertig gespielt), wird die Linie unterbrochen statt quer verbunden
         x, y, daten = [], [], []
         for px, py, r, spiel in punkte:
@@ -144,7 +164,8 @@ def verlauf_grafik(turnier: Turnier, runde: int):
                 x.append(None), y.append(None), daten.append(None)
             x.append(px), y.append(py), daten.append((r, spiel))
         # Punkt nur am Linienende, er verbindet die Linie mit ihrem Namen
-        fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", name=name, line=dict(width=2, shape="spline", smoothing=0.3),
+        fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", name=name, legendrank=rang[name], line=dict(width=2, color=farbe, dash=stil, shape="spline", smoothing=0.3),
+                                 hoverlabel=dict(bordercolor=farbe),
                                  marker=dict(size=[0] * (len(x) - 1) + [8]), customdata=daten,
                                  hovertemplate=f"{name} · Runde %{{customdata[0]}}, Spiel %{{customdata[1]}}"
                                                f" · %{{y}} Punkte<extra></extra>"))
@@ -152,6 +173,11 @@ def verlauf_grafik(turnier: Turnier, runde: int):
     if linien:
         alle_punkte = [p[1] for _, punkte in linien for p in punkte]
         abstand = max(max(alle_punkte) - min(alle_punkte), 10) * 0.045
+        # Feste y-Achse, damit die Plus/Minus-Flächen bis an den Rand reichen, ohne sie aufzublähen
+        unten = min(alle_punkte + [turnier.startpunkte]) - 2 * abstand
+        oben = max(alle_punkte + [turnier.startpunkte]) + 2 * abstand
+        startwert_markieren(fig, turnier.startpunkte, unten, oben)
+        fig.update_yaxes(range=[unten, oben])
         enden = [(name, punkte[-1][0], punkte[-1][1]) for name, punkte in linien]
         positionen = namen_entzerren(enden, abstand)
         for name, x, y in enden:
@@ -178,10 +204,12 @@ def verlauf_grafik(turnier: Turnier, runde: int):
         legend=dict(xref="container", x=1, xanchor="right", yref="paper", y=1, yanchor="top"), template="plotly_white",
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#fffaf0",
         font=dict(family="Vollkorn, Georgia, serif", color="#2b2118", size=14),
+        hoverlabel=dict(bgcolor="#fffaf0", font=dict(family="Vollkorn, Georgia, serif", size=14, color="#2b2118")),
         uirevision=runde,  # Zoom und ausgeblendete Linien bleiben bei Aktualisierung erhalten
     )
-    fig.update_xaxes(gridcolor="#ece2cb", zerolinecolor="#d8cbb0")
-    fig.update_yaxes(gridcolor="#ece2cb", zerolinecolor="#d8cbb0")
+    # Nur waagerechte Rasterlinien, senkrecht gliedern schon die Runden
+    fig.update_xaxes(showgrid=False, zeroline=False, title_font=TITEL_SCHRIFT, linecolor="#d8cbb0")
+    fig.update_yaxes(gridcolor="#efe6d2", zeroline=False, title_font=TITEL_SCHRIFT)
     return fig
 
 
