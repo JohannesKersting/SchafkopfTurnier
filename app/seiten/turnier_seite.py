@@ -129,20 +129,11 @@ def runden_trennung(fig, turnier: Turnier) -> None:
                            text=f"Runde {r}", font=dict(family="Grenze Gotisch, serif", size=20, color="#2b2118"))
 
 
-# Aufgehellte Farben des Blatts (Herz, Gras, Schellen, Eichel braun und blau, vgl. theme.css), dazu Rosa und Türkis.
-# Die Reihenfolge wechselt bei jedem Schritt die Familie, damit benachbarte Spieler gut unterscheidbar sind.
-# Reichen sie nicht, bekommen die weiteren Spieler dieselben Farben gestrichelt.
-LINIEN_FARBEN = ["#e0392a", "#3f9a1a", "#e8b000", "#a86b3c", "#3a6fd8",
-                 "#f07a5f", "#7cbf3a", "#f2922e", "#c99560", "#6f9be8",
-                 "#e8608c", "#2a9d8f"]
-LINIEN_STILE = ["solid", "dash", "dot"]
 TITEL_SCHRIFT = dict(family="Grenze Gotisch, serif", size=18, color="#2b2118")
 
 
-def startwert_markieren(fig, startpunkte: int, unten: float, oben: float) -> None:
-    """Linie beim Startwert, darüber leicht grün (im Plus), darunter leicht rot (im Minus)."""
-    fig.add_hrect(y0=startpunkte, y1=oben, fillcolor="#e3edd5", opacity=0.45, line_width=0, layer="below")
-    fig.add_hrect(y0=unten, y1=startpunkte, fillcolor="#f6dcd6", opacity=0.45, line_width=0, layer="below")
+def startwert_markieren(fig, startpunkte: int) -> None:
+    """Linie beim Startwert: darüber im Plus, darunter im Minus."""
     fig.add_hline(y=startpunkte, line=dict(color="#a8987a", width=1.5), layer="below")
 
 
@@ -151,12 +142,11 @@ def verlauf_grafik(turnier: Turnier, runde: int):
     linien = sorted(auswertung.verlauf(turnier, runde).items())
     n = turnier.spiele_pro_runde
     fig = go.Figure()
-    # Legende nach aktuellem Stand; die Farben bleiben alphabetisch vergeben, damit sie beim Überholen nicht wechseln
+    # Legende nach aktuellem Stand; die Farben folgen weiter der alphabetischen Reihenfolge der Linien,
+    # damit sie beim Überholen nicht wechseln
     reihenfolge = sorted(linien, key=lambda linie: (-linie[1][-1][1], linie[0]))
     rang = {name: i for i, (name, _) in enumerate(reihenfolge)}
-    for i, (name, punkte) in enumerate(linien):
-        farbe = LINIEN_FARBEN[i % len(LINIEN_FARBEN)]
-        stil = LINIEN_STILE[i // len(LINIEN_FARBEN) % len(LINIEN_STILE)]
+    for name, punkte in linien:
         # Fehlen Spiele (Runde nicht fertig gespielt), wird die Linie unterbrochen statt quer verbunden
         x, y, daten = [], [], []
         for px, py, r, spiel in punkte:
@@ -164,8 +154,8 @@ def verlauf_grafik(turnier: Turnier, runde: int):
                 x.append(None), y.append(None), daten.append(None)
             x.append(px), y.append(py), daten.append((r, spiel))
         # Punkt nur am Linienende, er verbindet die Linie mit ihrem Namen
-        fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", name=name, legendrank=rang[name], line=dict(width=2, color=farbe, dash=stil, shape="spline", smoothing=0.3),
-                                 hoverlabel=dict(bordercolor=farbe),
+        fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", name=name, legendrank=rang[name],
+                                 line=dict(width=2, shape="spline", smoothing=0.3),
                                  marker=dict(size=[0] * (len(x) - 1) + [8]), customdata=daten,
                                  hovertemplate=f"{name} · Runde %{{customdata[0]}}, Spiel %{{customdata[1]}}"
                                                f" · %{{y}} Punkte<extra></extra>"))
@@ -173,11 +163,7 @@ def verlauf_grafik(turnier: Turnier, runde: int):
     if linien:
         alle_punkte = [p[1] for _, punkte in linien for p in punkte]
         abstand = max(max(alle_punkte) - min(alle_punkte), 10) * 0.045
-        # Feste y-Achse, damit die Plus/Minus-Flächen bis an den Rand reichen, ohne sie aufzublähen
-        unten = min(alle_punkte + [turnier.startpunkte]) - 2 * abstand
-        oben = max(alle_punkte + [turnier.startpunkte]) + 2 * abstand
-        startwert_markieren(fig, turnier.startpunkte, unten, oben)
-        fig.update_yaxes(range=[unten, oben])
+        startwert_markieren(fig, turnier.startpunkte)
         enden = [(name, punkte[-1][0], punkte[-1][1]) for name, punkte in linien]
         positionen = namen_entzerren(enden, abstand)
         for name, x, y in enden:
