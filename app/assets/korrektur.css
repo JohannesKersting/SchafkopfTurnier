@@ -1,0 +1,18 @@
+.korrektur-seite {
+  max-width: 60rem;
+}
+
+/* Im Protokoll fallen Korrekturen gegenüber normalen Einträgen auf */
+.protokoll-warning > td {
+  background: var(--sk-schellen-hell);
+}
+
+.protokoll-danger > td {
+  background: var(--sk-herz-hell);
+}
+
+/* Wie auf der Tischseite: kein zweiter Klick, solange die Antwort auf den ersten aussteht */
+#korrektur-dialog[data-dash-is-loading="true"],
+.modal-content:has([data-dash-is-loading="true"]) {
+  pointer-events: none;
+}

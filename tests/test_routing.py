@@ -5,6 +5,7 @@ import pytest
 
 import einstellungen
 import turnier as t
+import zugriff
 
 # app/app.py heißt wie das Paket app/, daher direkt über den Pfad laden
 _spec = importlib.util.spec_from_file_location(
@@ -46,3 +47,48 @@ def test_tischseite_mit_runde(pfad, untertitel):
 ])
 def test_ungueltige_tisch_urls(pfad, meldung):
     assert fehler(app_haupt.seite_anzeigen(pfad)) == meldung
+
+
+# --- Admin nur auf dem eigenen Rechner ---
+
+FREMD = "203.0.113.7"  # reservierte Beispieladresse, gehört nie diesem Rechner
+
+
+def seite(pfad, adresse):
+    with app_haupt.server.test_request_context(environ_base={"REMOTE_ADDR": adresse}):
+        return app_haupt.seite_anzeigen(pfad)
+
+
+@pytest.mark.parametrize("pfad", ["/admin", "/admin/Gr%C3%BC%C3%9F%20Gott/Ober/1",
+                                  "/admin/Gr%C3%BC%C3%9F%20Gott/protokoll"])
+def test_admin_nur_lokal(pfad):
+    assert fehler(seite(pfad, FREMD)) == zugriff.MELDUNG
+    assert zugriff.MELDUNG not in str(seite(pfad, "127.0.0.1"))
+
+
+def test_admin_link_nur_lokal():
+    assert "/admin" in str(seite("/", "127.0.0.1")) and "/admin" not in str(seite("/", FREMD))
+
+
+def test_fremde_koennen_keine_admin_callbacks_ausloesen():
+    with app_haupt.server.test_client() as client:
+        client.get("/_dash-dependencies", environ_base={"REMOTE_ADDR": "127.0.0.1"})  # registriert alle Callbacks
+        ausgaben = list(app_haupt.app.callback_map)
+        geschuetzt = [a for a in ausgaben if "admin-" in a or "korrektur-" in a or "protokoll-" in a]
+        assert len(geschuetzt) >= 9 and len(ausgaben) > len(geschuetzt)
+        for ausgabe in geschuetzt:
+            antwort = client.post("/_dash-update-component", json={"output": ausgabe},
+                                  environ_base={"REMOTE_ADDR": FREMD})
+            assert antwort.status_code == 403, ausgabe
+        # Der eigene Rechner und die Tischseite kommen durch
+        for ausgabe, adresse in [("seite.children", FREMD), ("korrektur-stand.data", "127.0.0.1")]:
+            anfrage = {"json": {"output": ausgabe}, "environ_base": {"REMOTE_ADDR": adresse}}
+            with app_haupt.server.test_request_context("/_dash-update-component", method="POST", **anfrage):
+                assert app_haupt.server.preprocess_request() is None
+
+
+@pytest.mark.parametrize("adresse, eigene", [
+    ("127.0.0.1", True), ("::1", True), (FREMD, False), ("0.0.0.0", False), ("", False), (None, False),
+])
+def test_eigene_adresse(adresse, eigene):
+    assert zugriff.ist_eigene_adresse(adresse) == eigene

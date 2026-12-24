@@ -45,6 +45,14 @@ def turnier_liste():
     ])
 
 
+def tisch_links(turnier: Turnier, titel: str, basis: str):
+    """Je Tisch ein Link pro Runde."""
+    return html.Div([html.Div(titel, className="text-muted")] + [
+        html.Span([f"{tisch}: "] + [html.A(runde, href=f"{basis}/{quote(tisch)}/{runde}", className="me-1")
+                                    for runde in range(1, turnier.runden + 1)], className="me-3 text-nowrap")
+        for tisch in turnier.tische], className="small mt-1")
+
+
 def turnier_eintraege():
     namen = t.turnier_liste()
     if not namen:
@@ -55,10 +63,9 @@ def turnier_eintraege():
         eintraege.append(dbc.ListGroupItem([
             html.Div(dcc.Link(html.Strong(name), href=f"/{quote(name)}")),
             html.Small(str(turnier), className="text-muted d-block"),
-            html.Div([html.Span([f"{tisch}: "] + [
-                html.A(runde, href=f"/{quote(name)}/{quote(tisch)}/{runde}", className="me-1")
-                for runde in range(1, turnier.runden + 1)], className="me-3 text-nowrap")
-                for tisch in turnier.tische], className="small"),
+            tisch_links(turnier, "Tischseiten", f"/{quote(name)}"),
+            tisch_links(turnier, "Spiele korrigieren", f"/admin/{quote(name)}"),
+            html.Div(html.A("Protokoll aller Tische", href=f"/admin/{quote(name)}/protokoll"), className="small mt-1"),
             html.Div([
                 dbc.Button("QR-Codes neu erzeugen", id={"type": "admin-qr", "turnier": name},
                            size="sm", color="secondary", outline=True, className="me-2 mt-2"),

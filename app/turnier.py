@@ -2,7 +2,9 @@
 gelesene Dateien werden anhand ihres Änderungszeitpunkts im Speicher gecacht."""
 
 import csv
+import hashlib
 import io
+import json
 import os
 import queue
 import re
@@ -21,6 +23,7 @@ CONFIG_DATEI = "turnier.yaml"
 BACKUP_ORDNER = "backup"
 TRENNZEICHEN = "\t"
 SPIELE_SPALTEN = ["spiel", "geber", "spielart", "stufe", "laufende", "spieler", "herzsolo"]
+PROTOKOLL_SPALTEN = ["zeit", "aktion", "spiel", "vorher", "nachher", "grund"]
 STANDARD_TARIFE = {"sauspiel": 1, "solo": 2, "schneider": 1, "laufende": 1, "tout": 2, "sie": 4}
 RESERVIERTE_NAMEN = {"admin", "assets"}
 
@@ -122,7 +125,7 @@ def alles_spiegeln() -> None:
     for name in turnier_liste():
         ordner = os.path.join(einstellungen.DATA_DIR, name)
         for datei in sorted(os.listdir(ordner)):
-            if datei == CONFIG_DATEI or datei.endswith("_spiele.tsv"):
+            if datei == CONFIG_DATEI or datei.endswith(("_spiele.tsv", "_protokoll.tsv")):
                 _spiegel_auftraege.put((einstellungen.BACKUP_DIR, os.path.join(ordner, datei), ""))
     _spiegel_starten()
 
@@ -161,6 +164,22 @@ class Tischrunde:
     @property
     def naechstes_spiel(self) -> int:
         return len(self.spiele) + 1
+
+    def nummerieren(self) -> None:
+        """Nummer und Geber ergeben sich immer aus der Position, so gibt es nach Korrekturen keine Lücken."""
+        for nr, spiel in enumerate(self.spiele, start=1):
+            spiel["spiel"] = nr
+            spiel["geber"] = wertung.geber(self.spieler, nr)
+
+    def kennungen(self) -> list[str]:
+        """Eintrag n steht für den Inhalt der ersten n Spiele (0 = nur die Sitzordnung). Damit lässt sich
+        erkennen, ob sich ein Spiel oder eines davor geändert hat, während dahinter weitergespielt wird."""
+        h = hashlib.sha256(json.dumps(self.spieler).encode())
+        kennungen = [h.hexdigest()[:16]]
+        for spiel in self.spiele:
+            h.update(json.dumps(spiel, sort_keys=True).encode())
+            kennungen.append(h.hexdigest()[:16])
+        return kennungen
 
     def punkte_verlauf(self, startpunkte: int) -> list[dict[str, int]]:
         """Punktestand nach jedem Spiel, Index 0 = Startpunkte."""
@@ -275,48 +294,111 @@ class Turnier:
                 raise TurnierFehler(f"Sitzen schon an einem anderen Tisch: {', '.join(doppelt)}")
             tr = Tischrunde(runde, tisch, spieler)
             self._dateien_schreiben(tr)
+            self._protokollieren(tr, "Angelegt", nachher=", ".join(spieler))
         return tr
+
+    def spiel_bauen(self, spieler: list[str], gewinner: list[str], spielart: str, stufe: str = wertung.STUFEN[0],
+                    laufende: int = 0, herzsolo: bool = False) -> dict:
+        """Ein Spiel mit berechneten Punkten, noch ohne Nummer und Geber (siehe Tischrunde.nummerieren)."""
+        if spielart == wertung.ZUSAMMENGEWORFEN and not self.zusammenwerfen_erlaubt:
+            raise TurnierFehler("Zusammenwerfen ist in diesem Turnier nicht erlaubt.")
+        punkte = wertung.punkte_aenderungen(self.tarife, spieler, gewinner, spielart, stufe, laufende)
+        solist = wertung.solospieler(spieler, gewinner) if spielart in (wertung.SOLO, wertung.WENZ) else ""
+        return {
+            "spielart": spielart,
+            "stufe": stufe if spielart != wertung.ZUSAMMENGEWORFEN else "",
+            "laufende": laufende,
+            "spieler": solist,
+            "herzsolo": solist if herzsolo and spielart == wertung.SOLO and stufe != wertung.SIE else "",
+            "punkte": punkte,
+        }
 
     def spiel_eintragen(self, tr: Tischrunde, gewinner: list[str], spielart: str,
                         stufe: str = wertung.STUFEN[0], laufende: int = 0, herzsolo: bool = False) -> None:
         """Hängt ein Spiel an. `tr` ist der Stand, den der Benutzer gesehen hat; hat sich die Datei
         inzwischen geändert (z.B. doppelt abgeschickt), wird abgebrochen."""
-        if spielart == wertung.ZUSAMMENGEWORFEN and not self.zusammenwerfen_erlaubt:
-            raise TurnierFehler("Zusammenwerfen ist in diesem Turnier nicht erlaubt.")
-        punkte = wertung.punkte_aenderungen(self.tarife, tr.spieler, gewinner, spielart, stufe, laufende)
-        solist = wertung.solospieler(tr.spieler, gewinner) if spielart in (wertung.SOLO, wertung.WENZ) else ""
+        spiel = self.spiel_bauen(tr.spieler, gewinner, spielart, stufe, laufende, herzsolo)
         with _schreib_lock:
             aktuell = self._aktuell_pruefen(tr)
             if self.runde_beendet(aktuell):
                 raise TurnierFehler("Die Runde ist bereits beendet.")
-            aktuell.spiele.append({
-                "spiel": aktuell.naechstes_spiel,
-                "geber": wertung.geber(aktuell.spieler, aktuell.naechstes_spiel),
-                "spielart": spielart,
-                "stufe": stufe if spielart != wertung.ZUSAMMENGEWORFEN else "",
-                "laufende": laufende,
-                "spieler": solist,
-                "herzsolo": solist if herzsolo and spielart == wertung.SOLO and stufe != wertung.SIE else "",
-                "punkte": punkte,
-            })
+            aktuell.spiele.append(spiel)
             self._dateien_schreiben(aktuell)
+            self._protokollieren(aktuell, "Eingetragen", spiel["spiel"], nachher=spiel_text(spiel))
 
     def letztes_spiel_entfernen(self, tr: Tischrunde) -> None:
         with _schreib_lock:
             aktuell = self._aktuell_pruefen(tr)
             if not aktuell.spiele:
                 raise TurnierFehler("Es gibt kein Spiel zum Entfernen.")
-            aktuell.spiele.pop()
+            spiel = aktuell.spiele.pop()
             self._dateien_schreiben(aktuell)
+            self._protokollieren(aktuell, "Zurückgenommen", spiel["spiel"], vorher=spiel_text(spiel))
 
-    def _aktuell_pruefen(self, tr: Tischrunde) -> Tischrunde:
+    # --- Korrekturen der Turnierleitung ---
+    # `tr` ist der Stand, den die Turnierleitung gesehen hat. Verglichen wird nur bis zum betroffenen Spiel, damit
+    # am Tisch dahinter weiter eingetragen werden kann.
+
+    def spiel_aendern(self, tr: Tischrunde, nr: int, spiel: dict, grund: str = "") -> None:
+        """Ersetzt Spiel `nr` durch `spiel` (aus spiel_bauen)."""
+        with _schreib_lock:
+            aktuell = self._aktuell_pruefen(tr, bis=nr)
+            alt = aktuell.spiele[nr - 1]
+            if all(alt[s] == wert for s, wert in spiel.items()):
+                raise TurnierFehler("Es wurde nichts geändert.")
+            aktuell.spiele[nr - 1] = dict(spiel)
+            self._dateien_schreiben(aktuell)
+            self._protokollieren(aktuell, "Geändert", nr, spiel_text(alt), spiel_text(spiel), grund)
+
+    def spiel_einfuegen(self, tr: Tischrunde, nach: int, spiel: dict, grund: str = "") -> None:
+        """Fügt `spiel` (aus spiel_bauen) hinter Spiel `nach` ein, 0 = ganz am Anfang."""
+        with _schreib_lock:
+            aktuell = self._aktuell_pruefen(tr, bis=nach)
+            if self.runde_beendet(aktuell):
+                raise TurnierFehler("Die Runde ist voll, es passt kein weiteres Spiel hinein.")
+            aktuell.spiele.insert(nach, dict(spiel))
+            self._dateien_schreiben(aktuell)
+            self._protokollieren(aktuell, "Eingefügt", nach + 1, nachher=spiel_text(spiel), grund=grund)
+
+    def spiel_loeschen(self, tr: Tischrunde, nr: int, grund: str = "") -> None:
+        with _schreib_lock:
+            aktuell = self._aktuell_pruefen(tr, bis=nr)
+            spiel = aktuell.spiele.pop(nr - 1)
+            self._dateien_schreiben(aktuell)
+            self._protokollieren(aktuell, "Gelöscht", nr, vorher=spiel_text(spiel), grund=grund)
+
+    def protokoll(self, runde: int, tisch: str) -> list[dict]:
+        """Alle Einträge, der älteste zuerst."""
+        return _gecacht(self.tisch_datei(runde, tisch, "protokoll"), _protokoll_lesen) or []
+
+    def _protokollieren(self, tr: Tischrunde, aktion: str, nr: int | str = "", vorher: str = "", nachher: str = "",
+                        grund: str = "") -> None:
+        """Hängt eine Zeile an. Wie beim Sichern verhindert ein Fehler hier nie das Speichern."""
+        pfad = self.tisch_datei(tr.runde, tr.tisch, "protokoll")
+        zeile = [f"{datetime.now():%Y-%m-%d %H:%M:%S}", aktion, nr, vorher, nachher, " ".join(grund.split())]
+        try:
+            neu = not os.path.exists(pfad)
+            with open(pfad, "a", encoding="utf-8", newline="") as f:
+                f.write(_tsv(([PROTOKOLL_SPALTEN] if neu else []) + [zeile]))
+                f.flush()
+                os.fsync(f.fileno())
+        except OSError:
+            traceback.print_exc()
+            return
+        if einstellungen.BACKUP_DIR:
+            _spiegel_auftraege.put((einstellungen.BACKUP_DIR, pfad, ""))
+            _spiegel_starten()
+
+    def _aktuell_pruefen(self, tr: Tischrunde, bis: int | None = None) -> Tischrunde:
+        """Liest die Datei neu und vergleicht sie mit dem gesehenen Stand, mit `bis` nur die ersten Spiele."""
         aktuell = _spiele_lesen(self.tisch_datei(tr.runde, tr.tisch, "spiele"), tr.runde, tr.tisch)
-        if aktuell.spieler != tr.spieler or len(aktuell.spiele) != len(tr.spiele):
+        if aktuell.spieler != tr.spieler or aktuell.spiele[:bis] != tr.spiele[:bis]:
             raise TurnierFehler("Der Tisch wurde inzwischen verändert. Die Ansicht ist jetzt aktualisiert.")
         return aktuell
 
     def _dateien_schreiben(self, tr: Tischrunde) -> None:
         """Die Spiele-Datei ist die Quelle, die Punkte-Datei wird daraus erzeugt."""
+        tr.nummerieren()
         _atomar_schreiben(self.tisch_datei(tr.runde, tr.tisch, "spiele"), _tsv(
             [SPIELE_SPALTEN + tr.spieler] +
             [[spiel[s] for s in SPIELE_SPALTEN] + [spiel["punkte"][s] for s in tr.spieler] for spiel in tr.spiele]
@@ -333,6 +415,23 @@ def _tsv(zeilen: list[list]) -> str:
     return puffer.getvalue()
 
 
+def spiel_text(spiel: dict) -> str:
+    """Ein Spiel als eine Zeile Text fürs Protokoll, mit den Punkten aller Spieler."""
+    teile = [spiel["spielart"] if spiel["stufe"] in ("", wertung.STUFEN[0]) else f"{spiel['spielart']} {spiel['stufe']}"]
+    if spiel["spieler"]:
+        teile.append(f"von {spiel['spieler']}")
+    if spiel["laufende"]:
+        teile.append(f"mit {spiel['laufende']} Laufenden")
+    if spiel["herzsolo"]:
+        teile.append("(Herzsolo)")
+    return " ".join(teile) + ": " + ", ".join(f"{s} {p:+d}" for s, p in spiel["punkte"].items())
+
+
+def _protokoll_lesen(pfad: str) -> list[dict]:
+    with open(pfad, encoding="utf-8-sig", newline="") as f:
+        return [{s: zeile.get(s) or "" for s in PROTOKOLL_SPALTEN} for zeile in csv.DictReader(f, delimiter=TRENNZEICHEN)]
+
+
 def _spiele_lesen(pfad: str, runde: int, tisch: str) -> Tischrunde:
     """Liest die Spiele-Datei. Spalten: SPIELE_SPALTEN, danach eine Spalte pro Spieler."""
     with open(pfad, encoding="utf-8-sig", newline="") as f:
@@ -342,8 +441,9 @@ def _spiele_lesen(pfad: str, runde: int, tisch: str) -> Tischrunde:
     spiele = []
     for zeile in zeilen[1:]:
         spiel = dict(zip(SPIELE_SPALTEN, zeile[:n]))
-        spiel["spiel"] = int(spiel["spiel"])
         spiel["laufende"] = int(spiel["laufende"] or 0)
         spiel["punkte"] = {s: int(p) for s, p in zip(spieler, zeile[n:])}
         spiele.append(spiel)
-    return Tischrunde(runde, tisch, spieler, spiele)
+    tr = Tischrunde(runde, tisch, spieler, spiele)
+    tr.nummerieren()
+    return tr

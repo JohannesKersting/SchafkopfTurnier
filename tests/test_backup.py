@@ -69,4 +69,5 @@ def test_beim_start_alles_spiegeln(turnier, tmp_path, monkeypatch):
     monkeypatch.setattr(einstellungen, "BACKUP_DIR", str(stick))
     t.alles_spiegeln()
     t.spiegel_abwarten()
-    assert sorted(os.listdir(stick / "B")) == ["backup", "runde1_Ober_spiele.tsv", "turnier.yaml"]
+    assert sorted(os.listdir(stick / "B")) == ["backup", "runde1_Ober_protokoll.tsv", "runde1_Ober_spiele.tsv",
+                                              "turnier.yaml"]
