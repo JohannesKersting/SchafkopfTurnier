@@ -21,7 +21,7 @@ sich das anpassen, mit `BACKUP_DIR` ein zusätzlicher Backup-Ort wie ein USB-Sti
 | `/admin` | Turniere anlegen, QR-Codes neu erzeugen und drucken, Cache leeren |
 | `/admin/<Turnier>/<Tisch>/<Runde>` | Spiele eines Tisches ändern, einfügen und löschen, dazu sein Protokoll |
 | `/admin/<Turnier>/protokoll` | Protokoll aller Tische, chronologisch oder nach Tisch, auf Wunsch nur Korrekturen |
-| `/<Turnier>` | Bildschirmansicht: Anleitung, Tische (Karte antippen zeigt ihren QR-Code), Punkteverlauf, Rangliste, Highlights |
+| `/<Turnier>` | Bildschirmansicht: Anleitung, Tische (Karte antippen zeigt ihren QR-Code, Code antippen vergrößert ihn), Punkteverlauf, Rangliste, Highlights |
 | `/<Turnier>/<Tisch>/<Runde>` | Handyansicht für einen Tisch in einer Runde, erreichbar über den QR-Code |
 
 Alles unter `/admin` gibt es nur auf dem Rechner, auf dem die App läuft, Handys im WLAN kommen nicht hinein.
@@ -60,7 +60,7 @@ der Stick weg oder voll; das Eintragen läuft trotzdem weiter.
 | Handy zeigt „Keine Verbindung zum Laptop“ | WLAN am Handy prüfen. Der Hinweis verschwindet von selbst, danach den letzten Tipp wiederholen; doppelt eingetragen wird dabei nichts |
 | Handy meldet „Spiel … ist schon eingetragen“ | Ein anderes Handy war schneller, oder die Antwort ging im WLAN verloren. Mit dem nächsten Spiel weitermachen |
 | App abgestürzt oder Laptop neu gestartet | App neu starten, die Daten liegen in den Dateien |
-| IP des Laptops hat sich geändert (der Admin warnt beim Turnier, wenn die Codes nicht mehr passen) | Im Admin „QR-Codes neu erzeugen“, dann auf dem Beamer im Tab Tische „Alle QR-Codes anzeigen“, die Schreiber scannen dort neu |
+| IP des Laptops hat sich geändert (der Admin warnt beim Turnier, wenn die Codes nicht mehr passen) | Im Admin „QR-Codes neu erzeugen“, dann auf dem Beamer im Tab Tische „Alle QR-Codes anzeigen“, die Schreiber scannen dort neu. Ein Klick auf einen Code zeigt ihn bildschirmfüllend, die Pfeiltasten blättern zum nächsten Tisch |
 | Laptop fällt aus | Auf einem anderen Rechner den Turnierordner vom USB-Stick nach `data/` kopieren, die App starten, QR-Codes neu erzeugen und wie bei geänderter IP über den Beamer scannen |
 
 ## Anleitung

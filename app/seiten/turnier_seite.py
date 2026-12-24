@@ -3,6 +3,7 @@
 import glob
 import os
 from datetime import datetime
+from html import escape as html_text
 from urllib.parse import quote
 
 import dash_bootstrap_components as dbc
@@ -22,6 +23,14 @@ TABS = [("anleitung", "Anleitung"), ("tische", "Tische"), ("verlauf", "Verlauf")
         ("highlights", "Highlights")]
 
 
+VERLAUF_VH = 75  # Höhe der Grafik in Prozent des Fensters
+SCHMAL_PX = 600  # darunter gilt die Handyansicht
+# Acht Farben, die auf dem Kartenhintergrund genug Kontrast haben und nebeneinander auch bei Rot-Grün-Schwäche
+# unterscheidbar sind. Bei mehr Spielern wiederholen sie sich mit anderer Strichart statt mit ähnlichen Farben.
+LINIEN_FARBEN = ["#257de0", "#e0601c", "#009a7c", "#b98000", "#e0508c", "#00761a", "#6a4ce2", "#d9363a"]
+STRICHARTEN = ["solid", "7px,3px", "2px,3px", "10px,3px,2px,3px"]
+
+
 def layout(turnier: Turnier):
     # Eigene Reiter statt dbc.Tabs: Dort ist der aktive Tab eine Dash-Property, und jeder Wechsel ließ React den
     # Inhalt aller Tabs neu durchgehen. Hier schaltet assets/turnierseite.js per CSS um (data-turnier-tab am
@@ -35,7 +44,8 @@ def layout(turnier: Turnier):
                            options=[{"label": f"Runde {r}", "value": r} for r in range(1, turnier.runden + 1)] +
                                    ([{"label": "Alle Runden", "value": auswertung.ALLE_RUNDEN}]
                                     if turnier.runden > 1 else [])),
-            dcc.Graph(id="turnier-verlauf", style={"height": "75vh"}),
+            dcc.Graph(id="turnier-verlauf", style={"height": f"{VERLAUF_VH}vh"}, config={"displayModeBar": False}),
+            spieler_auswahl(turnier),
         ]),
         "highlights": html.Div(id="turnier-highlights", className="mt-3"),
         "tische": html.Div([
@@ -50,6 +60,7 @@ def layout(turnier: Turnier):
         dcc.Store(id="turnier-name", data=turnier.name),
         dcc.Store(id="turnier-stand"),
         dcc.Store(id="turnier-tab"),
+        dcc.Store(id="turnier-fenster"),
         dcc.Interval(id="turnier-intervall", interval=AKTUALISIERUNG_MS),
         html.Div(id="turnier-warnung"),
         reiter,
@@ -116,17 +127,27 @@ def rangliste_tabelle(turnier: Turnier):
     ], className="table-responsive")
 
 
-def namen_entzerren(enden: list[tuple[str, int, int]], abstand: float) -> dict[str, float]:
-    """Verschiebt die Namen an den Linienenden so, dass sie sich nicht überlappen.
-    `enden` sind (name, x, y) des letzten Punkts, nur Namen mit gleichem x können kollidieren."""
-    positionen = {}
-    for x in {x for _, x, _ in enden}:
-        gruppe = sorted((y, name) for name, gx, y in enden if gx == x)
-        vorher = None
-        for y, name in gruppe:
-            y = y if vorher is None else max(y, vorher + abstand)
-            positionen[name] = vorher = y
-    return positionen
+def namen_entzerren(enden: list[tuple[str, float]], abstand: float, unten: float, oben: float) -> dict[str, float]:
+    """Höhen für die Namen an den Linienenden, mindestens `abstand` auseinander und möglichst nah am eigenen Ende.
+    `enden` sind (name, y). Was sich drängt, verteilt sich gleichmäßig nach oben und unten; alles bleibt zwischen
+    `unten` und `oben`."""
+    # Bei gleichem Stand steht der alphabetisch erste Name oben
+    sortiert = sorted(sorted(enden, reverse=True), key=lambda e: e[1])
+    if len(sortiert) > 1:
+        abstand = min(abstand, (oben - unten) / (len(sortiert) - 1))
+    # Zieht man von jedem Namen seinen Platz in der Reihe ab, heißt "genug Abstand" nur noch "nicht kleiner als der
+    # Vorgänger". Wer dagegen verstößt, kommt mit seinen Nachbarn auf den gemeinsamen Mittelwert.
+    gruppen: list[list[float]] = []  # [Mittelwert, Anzahl]
+    for i, (_, y) in enumerate(sortiert):
+        gruppen.append([y - i * abstand, 1])
+        while len(gruppen) > 1 and gruppen[-2][0] > gruppen[-1][0]:
+            wert, anzahl = gruppen.pop()
+            vorher = gruppen[-1]
+            vorher[0] = (vorher[0] * vorher[1] + wert * anzahl) / (vorher[1] + anzahl)
+            vorher[1] += anzahl
+    werte = [wert for wert, anzahl in gruppen for _ in range(anzahl)]
+    hoechster = oben - (len(sortiert) - 1) * abstand
+    return {name: min(max(werte[i], unten), hoechster) + i * abstand for i, (name, _) in enumerate(sortiert)}
 
 
 def runden_trennung(fig, turnier: Turnier) -> None:
@@ -148,15 +169,53 @@ def startwert_markieren(fig, startpunkte: int) -> None:
     fig.add_hline(y=startpunkte, line=dict(color="#a8987a", width=1.5), layer="below")
 
 
-def verlauf_grafik(turnier: Turnier, runde: int):
+def linien_stil(turnier: Turnier, namen: list[str]) -> dict[str, dict]:
+    """Farbe und Strichart je Spieler. Sie hängen am Platz in der Spielerliste des Turniers, nicht am Punktestand,
+    und sind deshalb in jeder Runde gleich."""
+    alle = list(dict.fromkeys(turnier.spieler + sorted(namen)))
+    n = len(LINIEN_FARBEN)
+    return {name: dict(color=LINIEN_FARBEN[i % n], dash=STRICHARTEN[i // n % len(STRICHARTEN)])
+            for i, name in enumerate(alle)}
+
+
+def linien_muster(stil: dict) -> str:
+    """Ein Stück der Linie als Bild, für die Auswahl unter der Grafik."""
+    muster = "" if stil["dash"] == "solid" else f' stroke-dasharray="{stil["dash"].replace("px", "")}"'
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="28" height="10"><path d="M0 5H28" stroke="{stil["color"]}" '
+           f'stroke-width="3"{muster}/></svg>')
+    return "data:image/svg+xml," + quote(svg)
+
+
+def spieler_auswahl(turnier: Turnier):
+    """Welche Linien der Verlauf zeigt. Steht fest im Layout, damit die Auswahl beim Aktualisieren und beim Wechsel
+    der Runde bleibt. Alphabetisch, damit beim Tippen nichts verrutscht."""
+    namen = sorted(turnier.spieler)
+    stile = linien_stil(turnier, namen)
+    return html.Div([
+        html.Div([
+            html.Span("Angezeigte Spieler", className="me-2"),
+            dbc.Button("Alle", id="turnier-verlauf_alle", color="secondary", outline=True, size="sm", className="me-1"),
+            dbc.Button("Keine", id="turnier-verlauf_keine", color="secondary", outline=True, size="sm"),
+        ], className="mb-2"),
+        dbc.Checklist(id="turnier-verlauf_spieler", value=namen, className="spieler-auswahl", options=[
+            {"label": [html.Img(src=linien_muster(stile[name]), alt="", className="me-1"), name], "value": name}
+            for name in namen]),
+    ], className="mt-2 mb-4")
+
+
+def verlauf_grafik(turnier: Turnier, runde: int, fenster: tuple[int, int] = (1280, 720), ausgeblendet=frozenset()):
+    """`fenster` ist die Fenstergröße des Betrachters in Pixeln, danach richten sich Schriftgröße und Ränder."""
     alle = runde == auswertung.ALLE_RUNDEN
-    linien = sorted(auswertung.verlauf(turnier, runde).items())
+    linien = sorted((name, punkte) for name, punkte in auswertung.verlauf(turnier, runde).items()
+                    if name not in ausgeblendet)
     n = turnier.spiele_pro_runde
+    x_ende = n * (turnier.runden if alle else 1)
+    schmal = fenster[0] < SCHMAL_PX
+    links, oben, unten = 34 if schmal else 56, 40 if alle else 20, 44
+    hoehe = max(fenster[1] * VERLAUF_VH / 100 - oben - unten, 150)
     fig = go.Figure()
-    # Legende nach aktuellem Stand; die Farben folgen weiter der alphabetischen Reihenfolge der Linien,
-    # damit sie beim Überholen nicht wechseln
-    reihenfolge = sorted(linien, key=lambda linie: (-linie[1][-1][1], linie[0]))
-    rang = {name: i for i, (name, _) in enumerate(reihenfolge)}
+
+    stile = linien_stil(turnier, [name for name, _ in linien])
     for name, punkte in linien:
         # Fehlen Spiele (Runde nicht fertig gespielt), wird die Linie unterbrochen statt quer verbunden
         x, y, daten = [], [], []
@@ -164,49 +223,69 @@ def verlauf_grafik(turnier: Turnier, runde: int):
             if x and px > x[-1] + 1:
                 x.append(None), y.append(None), daten.append(None)
             x.append(px), y.append(py), daten.append((r, spiel))
-        # Punkt nur am Linienende, er verbindet die Linie mit ihrem Namen
-        fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", name=name, legendrank=rang[name],
-                                 line=dict(width=2, shape="spline", smoothing=0.3),
+        # Punkt nur am Linienende, von dort führt ein dünner Strich zum Namen
+        fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", name=name,
+                                 line=dict(width=2, shape="spline", smoothing=0.3, **stile[name]),
                                  marker=dict(size=[0] * (len(x) - 1) + [8]), customdata=daten,
                                  hovertemplate=f"{name} · Runde %{{customdata[0]}}, Spiel %{{customdata[1]}}"
                                                f" · %{{y}} Punkte<extra></extra>"))
 
+    rechts, luecke = 20, 0
     if linien:
-        alle_punkte = [p[1] for _, punkte in linien for p in punkte]
-        abstand = max(max(alle_punkte) - min(alle_punkte), 10) * 0.045
+        werte = [p[1] for _, punkte in linien for p in punkte] + [turnier.startpunkte]
+        rand = max(max(werte) - min(werte), 10) * 0.05
+        y_von, y_bis = min(werte) - rand, max(werte) + rand
+        schrift = min(max(hoehe / len(linien) / 1.25, 9), 12 if schmal else 18)
+        beschriftung = {name: (name if len(name) <= 16 else name[:15] + "…", punkte[-1][1] - turnier.startpunkte)
+                        for name, punkte in linien}
+        rechts = round(max(len(name) + len(f" {diff:+d}") for name, diff in beschriftung.values()) * schrift * 0.5) + 8
+        # Platz für die Verbindungsstriche: die x-Achse geht um so viel über das letzte Spiel hinaus
+        striche_px = 18 if schmal else 36
+        luecke = striche_px * x_ende / max(fenster[0] - 24 - links - rechts - striche_px, 100)
+        fig.update_yaxes(range=[y_von, y_bis])
         startwert_markieren(fig, turnier.startpunkte)
-        enden = [(name, punkte[-1][0], punkte[-1][1]) for name, punkte in linien]
-        positionen = namen_entzerren(enden, abstand)
-        for name, x, y in enden:
-            diff = y - turnier.startpunkte
-            farbe = "#287000" if diff > 0 else "#cb2714" if diff < 0 else "#6f604c"
-            fig.add_annotation(x=x, y=positionen[name], showarrow=False, xanchor="left", xshift=8,
-                               text=f"{name} <span style='color:{farbe}'>{f'{diff:+d}' if diff else '±0'}</span>",
-                               font=dict(size=13, color="#2b2118"))
 
-    schritt = max(1, n // 16)
+        abstand = schrift * 1.25 * (y_bis - y_von) / hoehe
+        hoehen = namen_entzerren([(name, punkte[-1][1]) for name, punkte in linien], abstand,
+                                 y_von + abstand / 2, y_bis - abstand / 2)
+        # Alle Namen in einer Spalte hinter der längsten Linie. Tische, die noch zurückliegen, überdecken so nichts
+        x_letztes = max(punkte[-1][0] for _, punkte in linien)
+        spalte = x_letztes + luecke * 0.9
+        for name, punkte in linien:
+            x, y = punkte[-1][:2]
+            fig.add_shape(type="path", path=f"M {x},{y} L {x_letztes},{y} L {spalte},{hoehen[name]}", layer="below",
+                          line=dict(color=stile[name]["color"], width=1), opacity=0.7)
+            text, diff = beschriftung[name]
+            farbe = "#287000" if diff > 0 else "#cb2714" if diff < 0 else "#6f604c"
+            fig.add_annotation(x=spalte, y=hoehen[name], showarrow=False, xanchor="left", yanchor="middle", xshift=2,
+                               borderpad=0, text=f"{html_text(text)} <span style='color:{farbe}'>"
+                                                 f"{f'{diff:+d}' if diff else '±0'}</span>",
+                               font=dict(size=schrift, color="#2b2118"))
+
+    teile = 6 if schmal else 16  # so viele Zahlen passen an die x-Achse
+    schritt = max(1, x_ende // teile)
     if alle:
         runden_trennung(fig, turnier)
         # Spielnummer zählt in jeder Runde neu, an der Grenze steht das Rundenende
-        schritt = max(1, n * turnier.runden // 16)
-        ticks = [x for x in range(0, n * turnier.runden + 1) if (x % n) % schritt == 0 or x % n == 0]
-        fig.update_xaxes(tickmode="array", tickvals=ticks,
-                         ticktext=[str(n if x and x % n == 0 else x % n) for x in ticks])
+        ticks = [x for x in range(0, x_ende + 1) if x % n == 0 or ((x % n) % schritt == 0 and n - x % n > schritt / 2)]
+    else:
+        ticks = list(range(0, x_ende + 1, schritt))
+    fig.update_xaxes(tickmode="array", tickvals=ticks,
+                     ticktext=[str(n if x and x % n == 0 else x % n) for x in ticks])
 
     fig.update_layout(
-        xaxis_title="Spiel", yaxis_title="Punkte" + (" gesamt" if alle else ""),
-        xaxis_range=[0, n * (turnier.runden if alle else 1)], xaxis_dtick=schritt,
-        margin=dict(l=40, r=260, t=40 if alle else 20, b=40),
-        # Legende an den rechten Rand der ganzen Grafik, dazwischen bleibt Platz für die Namen an den Linienenden
-        legend=dict(xref="container", x=1, xanchor="right", yref="paper", y=1, yanchor="top"), template="plotly_white",
+        xaxis_title="Spiel", yaxis_title=None if schmal else "Punkte" + (" gesamt" if alle else ""),
+        xaxis_range=[0, x_ende + luecke],
+        margin=dict(l=links, r=rechts, t=oben, b=unten), showlegend=False, template="plotly_white",
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#fffaf0",
-        font=dict(family="Vollkorn, Georgia, serif", color="#2b2118", size=14),
+        font=dict(family="Vollkorn, Georgia, serif", color="#2b2118", size=12 if schmal else 14),
         hoverlabel=dict(bgcolor="#fffaf0", font=dict(family="Vollkorn, Georgia, serif", size=14, color="#2b2118")),
-        uirevision=runde,  # Zoom und ausgeblendete Linien bleiben bei Aktualisierung erhalten
+        dragmode=False if schmal else "zoom",  # am Handy soll Wischen die Seite bewegen
+        uirevision=runde,  # Zoom bleibt bei Aktualisierung erhalten
     )
     # Nur waagerechte Rasterlinien, senkrecht gliedern schon die Runden
     fig.update_xaxes(showgrid=False, zeroline=False, title_font=TITEL_SCHRIFT, linecolor="#d8cbb0")
-    fig.update_yaxes(gridcolor="#efe6d2", zeroline=False, title_font=TITEL_SCHRIFT)
+    fig.update_yaxes(gridcolor="#efe6d2", zeroline=False, title_font=TITEL_SCHRIFT, automargin=False)
     return fig
 
 
@@ -221,7 +300,8 @@ def qr_rueckseite(turnier: Turnier, tisch: str, runde: int):
                 html.P("QR-Code fehlt, bitte im Admin erzeugen.", className="text-muted mt-2")]
     # Änderungszeit als Parameter, damit neu erzeugte Codes nicht aus dem Browser-Cache kommen
     src = f"/_qr/{quote(turnier.name)}/{quote(qr.qr_dateiname(tisch, runde))}?v={os.stat(pfad).st_mtime_ns}"
-    return [html.H5(f"{tisch} · Runde {runde}", className="karten-titel"), html.Img(src=src, className="tisch-qr")]
+    return [html.H5(f"{tisch} · Runde {runde}", className="karten-titel"), html.Img(src=src, className="tisch-qr",
+                     title="Antippen zum Vergrößern")]
 
 
 def tisch_uebersicht(turnier: Turnier):
@@ -296,10 +376,12 @@ def highlights_karten(turnier: Turnier):
     Input("turnier-intervall", "n_intervals"),
     Input("turnier-verlauf_runde", "value"),
     Input("turnier-tab", "data"),
+    Input("turnier-fenster", "data"),
+    Input("turnier-verlauf_spieler", "value"),
     State("turnier-name", "data"),
     State("turnier-stand", "data"),
 )
-def aktualisieren(_, runde, tab, name, staende):
+def aktualisieren(_, runde, tab, fenster, gezeigt, name, staende):
     """Baut nur den sichtbaren Tab neu, und nur, wenn er noch nie oder mit einem älteren Datenstand gezeichnet
     wurde. Ein Tabwechsel auf einen aktuellen Tab ist so ein reines Umschalten im Browser. Alle Tabs bei jedem
     Intervall neu zu bauen, hielt den Browser bei großen Turnieren dauerhaft beschäftigt."""
@@ -308,19 +390,20 @@ def aktualisieren(_, runde, tab, name, staende):
         raise PreventUpdate
     stand = turnier.datenstand()
     staende = staende or {}
-    if ctx.triggered_id == "turnier-verlauf_runde":
+    if ctx.triggered_id in ("turnier-verlauf_runde", "turnier-verlauf_spieler"):
         tab = "verlauf"
-    if not tab:
+    if not tab or not fenster:
         raise PreventUpdate  # Der Browser hat den gemerkten Tab noch nicht gemeldet
     if tab == "verlauf":
-        # Die gezeichnete Runde gehört dazu: Geht der Klick auf eine Runde unter, z.B. weil gleich danach der Tab
+        # Runde, Spieler und Fenstergröße gehören dazu: Geht der Klick auf eine Runde unter, z.B. weil gleich danach der Tab
         # gewechselt wird, zeichnet die nächste Aktualisierung die Grafik neu
-        stand = f"{stand}|{runde}"
+        ausgeblendet = set(turnier.spieler) - set(gezeigt or [])
+        stand = f"{stand}|{runde}|{fenster}|{sorted(ausgeblendet)}"
     if staende.get(tab) == stand:
         raise PreventUpdate
     return (
         rangliste_tabelle(turnier) if tab == "rangliste" else no_update,
-        verlauf_grafik(turnier, runde) if tab == "verlauf" else no_update,
+        verlauf_grafik(turnier, runde, tuple(fenster), ausgeblendet) if tab == "verlauf" else no_update,
         tisch_uebersicht(turnier) if tab == "tische" else no_update,
         highlights_karten(turnier) if tab == "highlights" else no_update,
         warnung(turnier),
@@ -328,9 +411,23 @@ def aktualisieren(_, runde, tab, name, staende):
     )
 
 
-# Beim Laden der Seite den zuletzt gewählten Tab melden (merkt sich assets/turnierseite.js im Browser).
 clientside_callback(
-    """function(_) { return window.turnierseite.tabSetzen(); }""",
+    """function(alle, keine, optionen) {
+        return dash_clientside.callback_context.triggered_id === "turnier-verlauf_alle" ? optionen.map(o => o.value) : [];
+    }""",
+    Output("turnier-verlauf_spieler", "value"),
+    Input("turnier-verlauf_alle", "n_clicks"),
+    Input("turnier-verlauf_keine", "n_clicks"),
+    State("turnier-verlauf_spieler", "options"),
+    prevent_initial_call=True,
+)
+
+
+# Beim Laden der Seite den zuletzt gewählten Tab (merkt sich assets/turnierseite.js im Browser) und die
+# Fenstergröße melden.
+clientside_callback(
+    """function(_) { return [window.turnierseite.tabSetzen(), window.turnierseite.fenster()]; }""",
     Output("turnier-tab", "data"),
+    Output("turnier-fenster", "data"),
     Input("turnier-name", "data"),
 )

@@ -25,7 +25,25 @@
         return tab;
     }
 
-    window.turnierseite = {tabSetzen};
+    // Der Server richtet Schrift und Ränder des Verlaufs nach der Fenstergröße
+    let gemeldet = null;
+    function fenster() {
+        gemeldet = [window.innerWidth, window.innerHeight];
+        return gemeldet;
+    }
+    let warten = null;
+    window.addEventListener("resize", () => {
+        clearTimeout(warten);
+        warten = setTimeout(() => {
+            if (!gemeldet || !document.getElementById("turnier-verlauf")) return;
+            // Am Handy ändert die ein- und ausfahrende Adressleiste ständig die Höhe, das zählt nicht
+            const nurAdressleiste = window.innerWidth === gemeldet[0] && Math.abs(window.innerHeight - gemeldet[1]) < 120
+                && window.innerWidth < 1000;
+            if (!nurAdressleiste) window.dash_clientside.set_props("turnier-fenster", {data: fenster()});
+        }, 300);
+    });
+
+    window.turnierseite = {tabSetzen, fenster};
     tabSetzen();
 
     document.addEventListener("click", (e) => {
@@ -50,6 +68,8 @@
     document.addEventListener("click", (e) => {
         const karte = e.target.closest(".tisch-karte");
         if (!karte || e.target.closest("a")) return;  // Der Tischname ist ein Link zur Tischseite
+        const code = e.target.closest(".tisch-qr");
+        if (code) return qrOeffnen(code);
         const k = karte.dataset.karte;
         umgedreht.has(k) ? umgedreht.delete(k) : umgedreht.add(k);
         kartenAnwenden();
@@ -60,6 +80,58 @@
         umgedreht.clear();
         if (e.target.checked) document.querySelectorAll(".tisch-karte").forEach((k) => umgedreht.add(k.dataset.karte));
         kartenAnwenden();
+    });
+
+    // --- QR-Code bildschirmfüllend, damit er auch von weiter hinten zu scannen ist ---
+    // Hängt wie das Overlay der Highlights direkt an <body> und nutzt dessen Aussehen. Blättert durch die Tische
+    // derselben Runde.
+    const qr = {codes: [], index: 0};
+    const qrOverlay = document.createElement("div");
+    qrOverlay.className = "hl-overlay qr-overlay";
+    qrOverlay.hidden = true;
+    qrOverlay.innerHTML = `
+        <button type="button" class="hl-knopf hl-schliessen" aria-label="Schließen">✕</button>
+        <button type="button" class="hl-knopf hl-pfeil hl-zurueck" aria-label="Vorheriger Tisch">‹</button>
+        <div class="qr-gross"><h2 class="karten-titel"></h2><img alt="QR-Code"></div>
+        <button type="button" class="hl-knopf hl-pfeil hl-vor" aria-label="Nächster Tisch">›</button>
+        <div class="hl-leiste"><span></span></div>`;
+    if (document.body) document.body.appendChild(qrOverlay);
+    else document.addEventListener("DOMContentLoaded", () => document.body.appendChild(qrOverlay));
+
+    function qrZeigen(index) {
+        qr.index = (index + qr.codes.length) % qr.codes.length;
+        const code = qr.codes[qr.index];
+        qrOverlay.querySelector("h2").textContent = code.titel;
+        qrOverlay.querySelector("img").src = code.src;
+        qrOverlay.querySelector(".hl-leiste span").textContent = `${qr.index + 1} / ${qr.codes.length}`;
+    }
+
+    function qrOeffnen(bild) {
+        const bilder = [...bild.closest(".row").querySelectorAll(".tisch-qr")];
+        qr.codes = bilder.map((b) => ({src: b.src, titel: b.parentElement.querySelector(".karten-titel").textContent}));
+        qrZeigen(bilder.indexOf(bild));
+        qrOverlay.hidden = false;
+        document.documentElement.classList.add("hl-offen");
+    }
+
+    function qrSchliessen() {
+        qrOverlay.hidden = true;
+        document.documentElement.classList.remove("hl-offen");
+    }
+
+    qrOverlay.addEventListener("click", (e) => {
+        if (e.target.closest(".hl-vor")) qrZeigen(qr.index + 1);
+        else if (e.target.closest(".hl-zurueck")) qrZeigen(qr.index - 1);
+        else qrSchliessen();
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (qrOverlay.hidden) return;
+        if (e.key === "ArrowRight") qrZeigen(qr.index + 1);
+        else if (e.key === "ArrowLeft") qrZeigen(qr.index - 1);
+        else if (e.key === "Escape") qrSchliessen();
+        else return;
+        e.preventDefault();
     });
 
     // --- Highlights groß ansehen und durchblättern ---
