@@ -1,0 +1,38 @@
+zeit	aktion	spiel	vorher	nachher	grund
+2026-12-24 11:32:59	Angelegt			Sp08, Sp11, Sp01, Sp21	
+2026-12-24 11:33:00	Eingetragen	1		Sauspiel: Sp08 +1, Sp11 -1, Sp01 +1, Sp21 -1	
+2026-12-24 11:33:01	Eingetragen	2		Sauspiel: Sp08 +1, Sp11 -1, Sp01 +1, Sp21 -1	
+2026-12-24 11:33:02	Eingetragen	3		Wenz von Sp21: Sp08 -2, Sp11 -2, Sp01 -2, Sp21 +6	
+2026-12-24 11:33:03	Eingetragen	4		Sauspiel Schneider mit 3 Laufenden: Sp08 -5, Sp11 -5, Sp01 +5, Sp21 +5	
+2026-12-24 11:33:04	Eingetragen	5		Sauspiel: Sp08 -1, Sp11 -1, Sp01 +1, Sp21 +1	
+2026-12-24 11:33:05	Eingetragen	6		Sauspiel mit 3 Laufenden: Sp08 -4, Sp11 -4, Sp01 +4, Sp21 +4	
+2026-12-24 11:33:06	Eingetragen	7		Sauspiel: Sp08 +1, Sp11 -1, Sp01 +1, Sp21 -1	
+2026-12-24 11:33:07	Eingetragen	8		Wenz von Sp01: Sp08 +2, Sp11 +2, Sp01 -6, Sp21 +2	
+2026-12-24 11:33:08	Eingetragen	9		Sauspiel: Sp08 -1, Sp11 +1, Sp01 -1, Sp21 +1	
+2026-12-24 11:33:09	Eingetragen	10		Sauspiel: Sp08 -1, Sp11 -1, Sp01 +1, Sp21 +1	
+2026-12-24 11:33:10	Eingetragen	11		Sauspiel: Sp08 -1, Sp11 -1, Sp01 +1, Sp21 +1	
+2026-12-24 11:33:11	Eingetragen	12		Sauspiel: Sp08 +1, Sp11 +1, Sp01 -1, Sp21 -1	
+2026-12-24 11:33:12	Eingetragen	13		Sauspiel: Sp08 -1, Sp11 +1, Sp01 -1, Sp21 +1	
+2026-12-24 11:33:15	Zurückgenommen	13	Sauspiel: Sp08 -1, Sp11 +1, Sp01 -1, Sp21 +1		
+2026-12-24 11:33:16	Eingetragen	13		Sauspiel mit 3 Laufenden: Sp08 -4, Sp11 -4, Sp01 +4, Sp21 +4	
+2026-12-24 11:33:17	Eingetragen	14		Sauspiel mit 3 Laufenden: Sp08 +4, Sp11 +4, Sp01 -4, Sp21 -4	
+2026-12-24 11:33:18	Eingetragen	15		Wenz von Sp11: Sp08 -2, Sp11 +6, Sp01 -2, Sp21 -2	
+2026-12-24 11:33:19	Eingetragen	16		Solo von Sp21 (Herzsolo): Sp08 -2, Sp11 -2, Sp01 -2, Sp21 +6	
+2026-12-24 11:33:20	Eingetragen	17		Solo von Sp11: Sp08 +2, Sp11 -6, Sp01 +2, Sp21 +2	
+2026-12-24 11:33:21	Eingetragen	18		Solo von Sp08 mit 4 Laufenden (Herzsolo): Sp08 +18, Sp11 -6, Sp01 -6, Sp21 -6	
+2026-12-24 11:33:22	Eingetragen	19		Wenz von Sp08: Sp08 +6, Sp11 -2, Sp01 -2, Sp21 -2	
+2026-12-24 11:33:23	Eingetragen	20		Wenz von Sp08: Sp08 +6, Sp11 -2, Sp01 -2, Sp21 -2	
+2026-12-24 11:33:24	Eingetragen	21		Sauspiel: Sp08 +1, Sp11 +1, Sp01 -1, Sp21 -1	
+2026-12-24 11:33:24	Eingetragen	22		Sauspiel: Sp08 -1, Sp11 -1, Sp01 +1, Sp21 +1	
+2026-12-24 11:33:25	Eingetragen	23		Sauspiel: Sp08 -1, Sp11 +1, Sp01 -1, Sp21 +1	
+2026-12-24 11:33:26	Eingetragen	24		Solo Schneider von Sp11: Sp08 -3, Sp11 +9, Sp01 -3, Sp21 -3	
+2026-12-24 11:33:27	Eingetragen	25		Sauspiel: Sp08 -1, Sp11 +1, Sp01 +1, Sp21 -1	
+2026-12-24 11:33:28	Eingetragen	26		Sauspiel: Sp08 +1, Sp11 -1, Sp01 -1, Sp21 +1	
+2026-12-24 11:33:29	Eingetragen	27		Wenz Tout von Sp08: Sp08 +12, Sp11 -4, Sp01 -4, Sp21 -4	
+2026-12-24 11:33:30	Eingetragen	28		Solo von Sp01: Sp08 -2, Sp11 -2, Sp01 +6, Sp21 -2	
+2026-12-24 11:33:31	Eingetragen	29		Sauspiel: Sp08 -1, Sp11 -1, Sp01 +1, Sp21 +1	
+2026-12-24 11:33:32	Eingetragen	30		Solo von Sp11 (Herzsolo): Sp08 -2, Sp11 +6, Sp01 -2, Sp21 -2	
+2026-12-24 11:33:33	Eingetragen	31		Wenz Schneider von Sp01 mit 3 Laufenden: Sp08 -6, Sp11 -6, Sp01 +18, Sp21 -6	
+2026-12-24 11:33:36	Zurückgenommen	31	Wenz Schneider von Sp01 mit 3 Laufenden: Sp08 -6, Sp11 -6, Sp01 +18, Sp21 -6		
+2026-12-24 11:33:37	Eingetragen	31		Sauspiel mit 3 Laufenden: Sp08 +4, Sp11 +4, Sp01 -4, Sp21 -4	
+2026-12-24 11:33:38	Eingetragen	32		Sauspiel: Sp08 -1, Sp11 +1, Sp01 -1, Sp21 +1	

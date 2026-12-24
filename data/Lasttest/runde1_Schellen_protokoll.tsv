@@ -1,0 +1,38 @@
+zeit	aktion	spiel	vorher	nachher	grund
+2026-12-24 11:33:00	Angelegt			Sp04, Sp10, Sp16, Sp20	
+2026-12-24 11:33:01	Eingetragen	1		Solo von Sp20 mit 4 Laufenden: Sp04 +6, Sp10 +6, Sp16 +6, Sp20 -18	
+2026-12-24 11:33:02	Eingetragen	2		Sauspiel: Sp04 +1, Sp10 +1, Sp16 -1, Sp20 -1	
+2026-12-24 11:33:05	Zurückgenommen	2	Sauspiel: Sp04 +1, Sp10 +1, Sp16 -1, Sp20 -1		
+2026-12-24 11:33:05	Eingetragen	2		Sauspiel: Sp04 +1, Sp10 -1, Sp16 +1, Sp20 -1	
+2026-12-24 11:33:07	Eingetragen	3		Sauspiel Schneider: Sp04 +2, Sp10 -2, Sp16 -2, Sp20 +2	
+2026-12-24 11:33:07	Eingetragen	4		Sauspiel: Sp04 -1, Sp10 +1, Sp16 +1, Sp20 -1	
+2026-12-24 11:33:08	Eingetragen	5		Sauspiel: Sp04 -1, Sp10 -1, Sp16 +1, Sp20 +1	
+2026-12-24 11:33:09	Eingetragen	6		Sauspiel: Sp04 +1, Sp10 -1, Sp16 +1, Sp20 -1	
+2026-12-24 11:33:10	Eingetragen	7		Wenz von Sp16: Sp04 -2, Sp10 -2, Sp16 +6, Sp20 -2	
+2026-12-24 11:33:11	Eingetragen	8		Sauspiel: Sp04 -1, Sp10 +1, Sp16 -1, Sp20 +1	
+2026-12-24 11:33:12	Eingetragen	9		Solo von Sp16 mit 3 Laufenden: Sp04 -5, Sp10 -5, Sp16 +15, Sp20 -5	
+2026-12-24 11:33:15	Zurückgenommen	9	Solo von Sp16 mit 3 Laufenden: Sp04 -5, Sp10 -5, Sp16 +15, Sp20 -5		
+2026-12-24 11:33:16	Eingetragen	9		Sauspiel mit 5 Laufenden: Sp04 -6, Sp10 +6, Sp16 +6, Sp20 -6	
+2026-12-24 11:33:17	Eingetragen	10		Sauspiel: Sp04 +1, Sp10 -1, Sp16 -1, Sp20 +1	
+2026-12-24 11:33:18	Eingetragen	11		Sauspiel: Sp04 -1, Sp10 +1, Sp16 +1, Sp20 -1	
+2026-12-24 11:33:19	Eingetragen	12		Sauspiel mit 4 Laufenden: Sp04 +5, Sp10 -5, Sp16 +5, Sp20 -5	
+2026-12-24 11:33:19	Eingetragen	13		Sauspiel: Sp04 -1, Sp10 -1, Sp16 +1, Sp20 +1	
+2026-12-24 11:33:20	Eingetragen	14		Sauspiel: Sp04 -1, Sp10 +1, Sp16 -1, Sp20 +1	
+2026-12-24 11:33:21	Eingetragen	15		Wenz von Sp16: Sp04 -2, Sp10 -2, Sp16 +6, Sp20 -2	
+2026-12-24 11:33:22	Eingetragen	16		Sauspiel mit 3 Laufenden: Sp04 +4, Sp10 -4, Sp16 -4, Sp20 +4	
+2026-12-24 11:33:23	Eingetragen	17		Sauspiel: Sp04 +1, Sp10 -1, Sp16 -1, Sp20 +1	
+2026-12-24 11:33:24	Eingetragen	18		Sauspiel: Sp04 +1, Sp10 -1, Sp16 -1, Sp20 +1	
+2026-12-24 11:33:25	Eingetragen	19		Sauspiel mit 5 Laufenden: Sp04 +6, Sp10 -6, Sp16 +6, Sp20 -6	
+2026-12-24 11:33:26	Eingetragen	20		Solo von Sp16 mit 7 Laufenden (Herzsolo): Sp04 -9, Sp10 -9, Sp16 +27, Sp20 -9	
+2026-12-24 11:33:27	Eingetragen	21		Solo von Sp16 mit 4 Laufenden: Sp04 -6, Sp10 -6, Sp16 +18, Sp20 -6	
+2026-12-24 11:33:28	Eingetragen	22		Sauspiel: Sp04 +1, Sp10 -1, Sp16 +1, Sp20 -1	
+2026-12-24 11:33:29	Eingetragen	23		Sauspiel mit 3 Laufenden: Sp04 -4, Sp10 +4, Sp16 -4, Sp20 +4	
+2026-12-24 11:33:30	Eingetragen	24		Sauspiel Schneider: Sp04 -2, Sp10 +2, Sp16 +2, Sp20 -2	
+2026-12-24 11:33:31	Eingetragen	25		Sauspiel: Sp04 +1, Sp10 -1, Sp16 +1, Sp20 -1	
+2026-12-24 11:33:32	Eingetragen	26		Solo von Sp16: Sp04 -2, Sp10 -2, Sp16 +6, Sp20 -2	
+2026-12-24 11:33:33	Eingetragen	27		Sauspiel: Sp04 +1, Sp10 +1, Sp16 -1, Sp20 -1	
+2026-12-24 11:33:34	Eingetragen	28		Sauspiel: Sp04 -1, Sp10 +1, Sp16 +1, Sp20 -1	
+2026-12-24 11:33:35	Eingetragen	29		Solo Tout von Sp20: Sp04 -4, Sp10 -4, Sp16 -4, Sp20 +12	
+2026-12-24 11:33:35	Eingetragen	30		Sauspiel: Sp04 +1, Sp10 -1, Sp16 -1, Sp20 +1	
+2026-12-24 11:33:36	Eingetragen	31		Sauspiel: Sp04 +1, Sp10 -1, Sp16 +1, Sp20 -1	
+2026-12-24 11:33:37	Eingetragen	32		Sauspiel Schneider mit 3 Laufenden: Sp04 +5, Sp10 -5, Sp16 +5, Sp20 -5	

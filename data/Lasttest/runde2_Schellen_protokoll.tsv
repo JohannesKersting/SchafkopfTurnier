@@ -1,0 +1,38 @@
+zeit	aktion	spiel	vorher	nachher	grund
+2026-12-24 11:33:50	Angelegt			Sp22, Sp10, Sp11, Sp19	
+2026-12-24 11:33:52	Eingetragen	1		Sauspiel Schneider: Sp22 -2, Sp10 -2, Sp11 +2, Sp19 +2	
+2026-12-24 11:33:52	Eingetragen	2		Sauspiel: Sp22 -1, Sp10 +1, Sp11 +1, Sp19 -1	
+2026-12-24 11:33:53	Eingetragen	3		Sauspiel mit 4 Laufenden: Sp22 +5, Sp10 -5, Sp11 +5, Sp19 -5	
+2026-12-24 11:33:54	Eingetragen	4		Sauspiel mit 5 Laufenden: Sp22 -6, Sp10 -6, Sp11 +6, Sp19 +6	
+2026-12-24 11:33:56	Eingetragen	5		Sauspiel Schneider mit 5 Laufenden: Sp22 +7, Sp10 -7, Sp11 -7, Sp19 +7	
+2026-12-24 11:33:57	Eingetragen	6		Sauspiel mit 7 Laufenden: Sp22 +8, Sp10 -8, Sp11 +8, Sp19 -8	
+2026-12-24 11:33:57	Eingetragen	7		Solo Schwarz von Sp11: Sp22 -4, Sp10 -4, Sp11 +12, Sp19 -4	
+2026-12-24 11:33:58	Eingetragen	8		Sauspiel: Sp22 +1, Sp10 -1, Sp11 -1, Sp19 +1	
+2026-12-24 11:33:59	Eingetragen	9		Solo Schwarz von Sp22 mit 4 Laufenden: Sp22 +24, Sp10 -8, Sp11 -8, Sp19 -8	
+2026-12-24 11:34:02	Zurückgenommen	9	Solo Schwarz von Sp22 mit 4 Laufenden: Sp22 +24, Sp10 -8, Sp11 -8, Sp19 -8		
+2026-12-24 11:34:04	Eingetragen	9		Sauspiel Schwarz mit 4 Laufenden: Sp22 +7, Sp10 +7, Sp11 -7, Sp19 -7	
+2026-12-24 11:34:05	Eingetragen	10		Solo von Sp10 mit 3 Laufenden: Sp22 -5, Sp10 +15, Sp11 -5, Sp19 -5	
+2026-12-24 11:34:06	Eingetragen	11		Sauspiel mit 3 Laufenden: Sp22 -4, Sp10 -4, Sp11 +4, Sp19 +4	
+2026-12-24 11:34:07	Eingetragen	12		Sauspiel: Sp22 +1, Sp10 +1, Sp11 -1, Sp19 -1	
+2026-12-24 11:34:08	Eingetragen	13		Sauspiel Schwarz mit 8 Laufenden: Sp22 -11, Sp10 +11, Sp11 -11, Sp19 +11	
+2026-12-24 11:34:09	Eingetragen	14		Sauspiel mit 4 Laufenden: Sp22 -5, Sp10 +5, Sp11 -5, Sp19 +5	
+2026-12-24 11:34:10	Eingetragen	15		Wenz Schneider von Sp11: Sp22 +3, Sp10 +3, Sp11 -9, Sp19 +3	
+2026-12-24 11:34:10	Eingetragen	16		Wenz von Sp19 mit 4 Laufenden: Sp22 -6, Sp10 -6, Sp11 -6, Sp19 +18	
+2026-12-24 11:34:11	Eingetragen	17		Sauspiel: Sp22 +1, Sp10 +1, Sp11 -1, Sp19 -1	
+2026-12-24 11:34:12	Eingetragen	18		Sauspiel Schwarz: Sp22 +3, Sp10 +3, Sp11 -3, Sp19 -3	
+2026-12-24 11:34:13	Eingetragen	19		Sauspiel: Sp22 -1, Sp10 +1, Sp11 +1, Sp19 -1	
+2026-12-24 11:34:14	Eingetragen	20		Sauspiel: Sp22 -1, Sp10 +1, Sp11 -1, Sp19 +1	
+2026-12-24 11:34:15	Eingetragen	21		Sauspiel mit 3 Laufenden: Sp22 -4, Sp10 -4, Sp11 +4, Sp19 +4	
+2026-12-24 11:34:15	Eingetragen	22		Sauspiel: Sp22 +1, Sp10 +1, Sp11 -1, Sp19 -1	
+2026-12-24 11:34:17	Eingetragen	23		Sauspiel Schwarz mit 3 Laufenden: Sp22 -6, Sp10 +6, Sp11 -6, Sp19 +6	
+2026-12-24 11:34:17	Eingetragen	24		Wenz von Sp22 mit 3 Laufenden: Sp22 +15, Sp10 -5, Sp11 -5, Sp19 -5	
+2026-12-24 11:34:19	Eingetragen	25		Sauspiel mit 6 Laufenden: Sp22 +7, Sp10 +7, Sp11 -7, Sp19 -7	
+2026-12-24 11:34:22	Zurückgenommen	25	Sauspiel mit 6 Laufenden: Sp22 +7, Sp10 +7, Sp11 -7, Sp19 -7		
+2026-12-24 11:34:23	Eingetragen	25		Wenz von Sp22: Sp22 -6, Sp10 +2, Sp11 +2, Sp19 +2	
+2026-12-24 11:34:23	Eingetragen	26		Wenz Schneider von Sp19: Sp22 -3, Sp10 -3, Sp11 -3, Sp19 +9	
+2026-12-24 11:34:24	Eingetragen	27		Sauspiel Schwarz: Sp22 -3, Sp10 +3, Sp11 +3, Sp19 -3	
+2026-12-24 11:34:25	Eingetragen	28		Solo von Sp10: Sp22 +2, Sp10 -6, Sp11 +2, Sp19 +2	
+2026-12-24 11:34:26	Eingetragen	29		Sauspiel: Sp22 +1, Sp10 -1, Sp11 -1, Sp19 +1	
+2026-12-24 11:34:27	Eingetragen	30		Sauspiel: Sp22 +1, Sp10 +1, Sp11 -1, Sp19 -1	
+2026-12-24 11:34:28	Eingetragen	31		Sauspiel: Sp22 -1, Sp10 +1, Sp11 +1, Sp19 -1	
+2026-12-24 11:34:29	Eingetragen	32		Sauspiel Schwarz: Sp22 -3, Sp10 +3, Sp11 -3, Sp19 +3	
