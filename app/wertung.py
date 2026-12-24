@@ -71,6 +71,8 @@ def punkte_aenderungen(tarife: dict, spieler: list[str], gewinner: list[str], sp
         return {s: 0 for s in spieler}
     if spielart not in moegliche_spielarten(len(gewinner)):
         raise ValueError(f"{spielart} passt nicht zu {len(gewinner)} Gewinnern.")
+    if len(set(gewinner)) != len(gewinner) or not set(gewinner) <= set(spieler):
+        raise ValueError("Die Gewinner müssen verschieden sein und am Tisch sitzen.")
 
     wert = spielwert(tarife, spielart, stufe, laufende)
     if spielart == SAUSPIEL:

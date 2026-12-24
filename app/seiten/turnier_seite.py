@@ -51,9 +51,20 @@ def layout(turnier: Turnier):
         dcc.Store(id="turnier-stand"),
         dcc.Store(id="turnier-tab"),
         dcc.Interval(id="turnier-intervall", interval=AKTUALISIERUNG_MS),
+        html.Div(id="turnier-warnung"),
         reiter,
         html.Div([html.Div(inhalte[tab], className="turnier-tab", **{"data-tab": tab}) for tab, _ in TABS]),
     ], fluid=True)
+
+
+def warnung(turnier: Turnier):
+    """Hinweis auf Dateien, die sich nicht lesen lassen. Die Seite zeigt dann den letzten lesbaren Stand oder,
+    wenn es seit dem Start der App keinen gab, den Tisch gar nicht."""
+    fehler = turnier.dateifehler()
+    if not fehler:
+        return None
+    return dbc.Alert(["Punkte und Rangliste sind gerade nicht vollständig oder nicht aktuell:"] +
+                     [html.Div(f, className="small") for f in fehler], color="danger", className="py-2")
 
 
 def gew_verl(eintrag: dict, schluessel: str):
@@ -280,6 +291,7 @@ def highlights_karten(turnier: Turnier):
     Output("turnier-verlauf", "figure"),
     Output("turnier-tische", "children"),
     Output("turnier-highlights", "children"),
+    Output("turnier-warnung", "children"),
     Output("turnier-stand", "data"),
     Input("turnier-intervall", "n_intervals"),
     Input("turnier-verlauf_runde", "value"),
@@ -292,6 +304,8 @@ def aktualisieren(_, runde, tab, name, staende):
     wurde. Ein Tabwechsel auf einen aktuellen Tab ist so ein reines Umschalten im Browser. Alle Tabs bei jedem
     Intervall neu zu bauen, hielt den Browser bei großen Turnieren dauerhaft beschäftigt."""
     turnier = Turnier.laden(name)
+    if not turnier:
+        raise PreventUpdate
     stand = turnier.datenstand()
     staende = staende or {}
     if not tab:
@@ -305,6 +319,7 @@ def aktualisieren(_, runde, tab, name, staende):
         verlauf_grafik(turnier, runde) if tab == "verlauf" else no_update,
         tisch_uebersicht(turnier) if tab == "tische" else no_update,
         highlights_karten(turnier) if tab == "highlights" else no_update,
+        warnung(turnier),
         {**staende, tab: stand},
     )
 

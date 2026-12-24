@@ -19,8 +19,12 @@ sich das anpassen, mit `BACKUP_DIR` ein zusätzlicher Backup-Ort wie ein USB-Sti
 | URL | Inhalt |
 | --- | --- |
 | `/admin` | Turniere anlegen, QR-Codes neu erzeugen und drucken, Cache leeren |
+| `/admin/<Turnier>/<Tisch>/<Runde>` | Spiele eines Tisches ändern, einfügen und löschen, dazu sein Protokoll |
+| `/admin/<Turnier>/protokoll` | Protokoll aller Tische, chronologisch oder nach Tisch, auf Wunsch nur Korrekturen |
 | `/<Turnier>` | Bildschirmansicht: Anleitung, Tische (Karte antippen zeigt ihren QR-Code), Punkteverlauf, Rangliste, Highlights |
 | `/<Turnier>/<Tisch>/<Runde>` | Handyansicht für einen Tisch in einer Runde, erreichbar über den QR-Code |
+
+Alles unter `/admin` gibt es nur auf dem Rechner, auf dem die App läuft, Handys im WLAN kommen nicht hinein.
 
 Jeder Tisch hat pro Runde einen eigenen QR-Code. Die Druckseite (`qr/alle.html`) hat einen Zettel pro Tisch
 mit den Codes aller Runden, zum Aufkleben auf den Tisch.
@@ -49,8 +53,11 @@ der Stick weg oder voll; das Eintragen läuft trotzdem weiter.
 
 | Problem | Was tun |
 | --- | --- |
-| Falsches Spiel bemerkt, aber nicht das letzte | Turnierleitung korrigiert die Spiele-Datei (siehe Dateien) |
-| Spiele-Datei kaputt oder falsch überschrieben | Passende Kopie aus `backup/` darüberkopieren (siehe Backup) |
+| Falsches Spiel bemerkt, aber nicht das letzte | Turnierleitung korrigiert es im Admin unter „Spiele korrigieren“ (siehe Korrekturen) |
+| Ein Spieler sitzt unter falschem Namen am Tisch | Name in der Spiele-Datei ändern (siehe Korrekturen) |
+| Seiten melden, dass sich eine Datei nicht lesen lässt | Der genannte Tisch ist gesperrt, die anderen spielen weiter. Datei reparieren oder passende Kopie aus `backup/` darüberkopieren (siehe Backup), am Handy „Erneut versuchen“ |
+| Handy zeigt „Keine Verbindung zum Laptop“ | WLAN am Handy prüfen. Der Hinweis verschwindet von selbst, danach den letzten Tipp wiederholen; doppelt eingetragen wird dabei nichts |
+| Handy meldet „Spiel … ist schon eingetragen“ | Ein anderes Handy war schneller, oder die Antwort ging im WLAN verloren. Mit dem nächsten Spiel weitermachen |
 | App abgestürzt oder Laptop neu gestartet | App neu starten, die Daten liegen in den Dateien |
 | IP des Laptops hat sich geändert | Im Admin „QR-Codes neu erzeugen“, dann auf dem Beamer im Tab Tische „Alle QR-Codes anzeigen“, die Schreiber scannen dort neu |
 | Laptop fällt aus | Auf einem anderen Rechner den Turnierordner vom USB-Stick nach `data/` kopieren, die App starten, QR-Codes neu erzeugen und wie bei geänderter IP über den Beamer scannen |
@@ -91,24 +98,41 @@ data/<Turnier>/
   qr/alle.html                 # Druckseite, ein Zettel pro Tisch
   runde1_<Tisch>_spiele.tsv    # ein Spiel pro Zeile, Punkteänderung je Spieler
   runde1_<Tisch>_punkte.tsv    # laufender Punktestand, wird aus der Spiele-Datei erzeugt
+  runde1_<Tisch>_protokoll.tsv # wann welches Spiel eingetragen, geändert oder gelöscht wurde
   backup/                      # Kopie jedes gespeicherten Stands, siehe Backup
 ```
 
-**Korrekturen:** In `runde<N>_<Tisch>_spiele.tsv` die betroffene Zeile ändern oder löschen. Die Rangliste
-übernimmt das sofort. Die Punkte-Datei wird erst beim nächsten Eintrag an diesem Tisch neu erzeugt.
+## Korrekturen
 
-Einen Tisch in einer Runde zurücksetzen heißt, seine beiden Dateien dieser Runde zu löschen. Danach zeigt
-sein QR-Code wieder die Sitzplatz-Auswahl.
+Das letzte Spiel nimmt der Tisch selbst am Handy zurück, solange die Runde läuft. Alles andere macht die
+Turnierleitung im Admin unter „Spiele korrigieren“: Spiele ändern, einfügen und löschen, auch während am Tisch
+weitergespielt wird. Nummern und Geber der späteren Spiele rücken nach. Jede Änderung steht mit altem und neuem
+Stand im Protokoll.
+
+**Namen ändern** geht nur in den Dateien, am besten in einer Spielpause: Trägt der Tisch zwischen Öffnen und
+Speichern der Datei ein Spiel ein, geht es verloren.
+
+1. Steht der neue Name noch nicht in `turnier.yaml`, ihn dort ändern oder ergänzen.
+2. In `runde<N>_<Tisch>_spiele.tsv` den Namen in der ersten Zeile ersetzen und genauso überall in den Spalten
+   `spieler` und `herzsolo`.
+3. Die Seite am Handy neu laden. Vergisst man das, meldet sie sich beim nächsten Tipp und trägt nichts Falsches ein.
+
+Das Protokoll muss nicht angepasst werden, es behält die alten Namen. Die Punkte-Datei stimmt wieder nach dem
+nächsten Eintrag an diesem Tisch, die App selbst liest sie nicht.
+
+**Tisch zurücksetzen:** Seine Spiele- und Punkte-Datei dieser Runde löschen. Danach zeigt sein QR-Code wieder die
+Sitzplatz-Auswahl. Bleibt das Protokoll liegen, wird es fortgesetzt.
 
 ## Backup
 
 Jedes Mal, wenn die App eine Spiele-Datei oder `turnier.yaml` schreibt, legt sie eine Kopie mit Zeitstempel in
 `data/<Turnier>/backup/` ab, z. B. `2026-12-18_20-31-05-123456_runde1_Ober_spiele.tsv`. So bleibt jeder frühere
 Stand erhalten. Der Ordner steht in `.gitignore`. Die Punkte-Dateien werden nicht gesichert, sie werden aus der
-Spiele-Datei erzeugt und von der App nicht gelesen.
+Spiele-Datei erzeugt und von der App nicht gelesen. Das Protokoll wird nur fortgeschrieben und hat keine Kopien
+mit Zeitstempel.
 
 **Wiederherstellen:** Die passende Kopie unter dem ursprünglichen Namen über die Datei im Turnierordner
-kopieren. Die App übernimmt das sofort. Ein offenes Handy an diesem Tisch meldet beim nächsten Eintragen, dass
+kopieren. Die App übernimmt das sofort. Ein offenes Handy an diesem Tisch meldet beim nächsten Tipp, dass
 sich der Tisch geändert hat, und zeigt dann den neuen Stand.
 
 **Zweiter Ort:** Mit `BACKUP_DIR=<Ordner>` spiegelt die App jede geschriebene Datei samt Kopie zusätzlich nach
@@ -116,7 +140,8 @@ sich der Tisch geändert hat, und zeigt dann den neuen Stand.
 Stick bremst das Eintragen nicht, Fehler stehen nur in der Konsole. Beim Start spiegelt die App einmal den
 aktuellen Stand aller Turniere, damit auch schon Vorhandenes auf dem Stick liegt. Fällt der Laptop aus, ist
 `<Ordner>/<Turnier>` ein vollständiger Turnierordner, der auf einem anderen Rechner nach `data/` kopiert
-werden kann.
+werden kann. Die App dort erst danach mit `BACKUP_DIR` starten, denn beim Start überschreibt sie den Stand auf dem
+Stick mit dem eigenen.
 
 ## Tests
 

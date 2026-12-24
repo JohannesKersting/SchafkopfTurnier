@@ -71,7 +71,7 @@ def test_veralteter_stand(turnier):
     ui = {"turnier": "T", "tisch": "Ober", "runde": 1}
     tisch.ansicht(turnier, ui)
     assert tisch.aktuellen_stand_pruefen(turnier, ui).runde == 1
-    ui["gesehen"] = 5
+    ui["gesehen"] = "alt"
     with pytest.raises(t.TurnierFehler, match="inzwischen verändert"):
         tisch.aktuellen_stand_pruefen(turnier, ui)
 
@@ -93,3 +93,108 @@ def test_waehrend_der_runde_zuruecknehmen(turnier, monkeypatch):
     turnier.spiel_eintragen(tr, ["A", "B"], wertung.SAUSPIEL)
     assert tisch.spiel_zuruecknehmen(turnier, turnier.tischrunde(1, "Ober")) == "Spiel 1 gelöscht."
     assert turnier.tischrunde(1, "Ober").spiele == []
+
+
+# --- Ganze Eingaben, wie sie vom Handy kommen ---
+
+ANNA_BERT = [("kachel", "A"), ("kachel", "B"), ("eintragen", "")]
+
+
+@pytest.fixture
+def offen(turnier, monkeypatch):
+    """Ein angelegter Tisch, an dem mehrere Spiele möglich sind."""
+    monkeypatch.setattr(turnier, "spiele_pro_runde", 5)
+    turnier.tisch_anlegen(1, "Ober", list("ABCD"))
+    return turnier
+
+
+def handy(turnier):
+    ui = {"turnier": "T", "tisch": "Ober", "runde": 1}
+    tisch.ansicht(turnier, ui)
+    return ui
+
+
+def tippen(ui, *tipps):
+    for aktion, wert in tipps:
+        ansicht, ui = tisch.ausfuehren(aktion, wert, [], dict(ui))
+    return texte(ansicht), ui
+
+
+def spiele(turnier):
+    return turnier.tischrunde(1, "Ober").spiele
+
+
+def test_zwei_handys_tragen_dasselbe_spiel_ein(offen):
+    """Das zweite Handy tippt nach dem Eintrag des ersten noch weiter, das darf seinen Stand nicht auffrischen."""
+    _, eins = tippen(handy(offen), *ANNA_BERT)
+    _, zwei = tippen(handy(offen), ANNA_BERT[0])
+    tippen(eins, ("bestaetigen", ""))
+    text, zwei = tippen(zwei, ANNA_BERT[1])
+    assert "Spiel 1 ist schon eingetragen: Sauspiel: A +1" in text and "auswahl" not in zwei
+    assert len(spiele(offen)) == 1
+    tippen(zwei, *ANNA_BERT, ("bestaetigen", ""))  # das nächste Spiel geht danach ganz normal
+    assert len(spiele(offen)) == 2
+
+
+def test_antwort_verloren_und_nochmal_bestaetigt(offen):
+    _, ui = tippen(handy(offen), *ANNA_BERT)
+    tippen(ui, ("bestaetigen", ""))
+    text, _ = tippen(ui, ("bestaetigen", ""))
+    assert "Spiel 1 ist schon eingetragen" in text and len(spiele(offen)) == 1
+
+
+def test_mehrere_verpasste_spiele(offen):
+    alt = handy(offen)
+    for _ in range(3):
+        tippen(handy(offen), *ANNA_BERT, ("bestaetigen", ""))
+    assert "Die Spiele 1 bis 3 sind schon eingetragen" in tippen(alt, ANNA_BERT[0])[0]
+
+
+def test_rueckgaengig_nur_mit_aktuellem_stand(offen):
+    tippen(handy(offen), *ANNA_BERT, ("bestaetigen", ""))
+    _, alt = tippen(handy(offen), ("frage", "rueckgaengig"))
+    tippen(handy(offen), *ANNA_BERT, ("bestaetigen", ""))
+    tippen(alt, ("rueckgaengig", ""))
+    assert len(spiele(offen)) == 2
+
+
+def test_namen_von_hand_geaendert(offen):
+    _, ui = tippen(handy(offen), *ANNA_BERT)
+    pfad = offen.tisch_datei(1, "Ober", "spiele")
+    with open(pfad, encoding="utf-8") as f:
+        inhalt = f.read()
+    with open(pfad, "w", encoding="utf-8") as f:
+        f.write(inhalt.replace("\tA\t", "\tE\t"))
+    text, _ = tippen(ui, ("bestaetigen", ""))
+    assert "inzwischen verändert" in text and spiele(offen) == []
+
+
+def test_unvollstaendige_sitzwahl_bleibt_stehen(turnier):
+    ansicht, ui = tisch.ausfuehren("anlegen", "", ["A", "B", None, None], handy(turnier))
+    assert "alle vier Plätze" in texte(ansicht) and turnier.tischrunde(1, "Ober") is None
+    raster = next(k for k in ansicht if getattr(k, "className", "") == "kachel-raster")
+    felder = {k.children[-1].id["index"]: k.children[-1] for k in raster.children}
+    assert [felder[i].value for i in range(4)] == ["A", "B", None, None]
+    assert [felder[i].disabled for i in range(4)] == [False, False, False, True]
+    assert felder[2].options == ["C", "D", "E"]
+
+
+def test_unerwarteter_fehler_zeigt_meldung(offen, monkeypatch):
+    ui = handy(offen)
+    assert "nicht geklappt" in texte(tisch.fehler_ansicht(ui))
+    monkeypatch.setattr(tisch, "ansicht", lambda *_: 1 / 0)
+    assert "Seite neu laden" in texte(tisch.fehler_ansicht(ui))
+
+
+def test_kaputte_datei_sperrt_den_tisch(offen):
+    _, ui = tippen(handy(offen), *ANNA_BERT)
+    pfad = offen.tisch_datei(1, "Ober", "spiele")
+    with open(pfad, encoding="utf-8") as f:
+        heil = f.read()
+    open(pfad, "w").close()
+    text, ui = tippen(ui, ("bestaetigen", ""))
+    assert "gesperrt" in text and "Die Datei ist leer" in text
+    assert open(pfad).read() == ""
+    with open(pfad, "w", encoding="utf-8") as f:
+        f.write(heil)
+    assert "Gewinner antippen" in tippen(ui, ("neu", ""))[0]

@@ -128,3 +128,9 @@ def test_raenge_mit_gleichstand():
     ]
     assert [(e["name"], e["rang"]) for e in wertung.raenge(eintraege)] == \
         [("B", 1), ("C", 2), ("A", 3), ("D", 3), ("E", 5)]
+
+
+@pytest.mark.parametrize("gewinner", [["E", "F"], ["A", "E"], ["A", "A"]])
+def test_gewinner_muessen_am_tisch_sitzen(gewinner):
+    with pytest.raises(ValueError, match="am Tisch sitzen"):
+        wertung.punkte_aenderungen(TARIFE, SPIELER, gewinner, wertung.SAUSPIEL)

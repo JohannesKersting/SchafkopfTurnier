@@ -143,3 +143,14 @@ def test_alle_dialoge_lassen_sich_bauen(turnier):
     for art in ("aendern", "loeschen", "einfuegen"):
         text = str(korrektur.dialog(turnier, stand(turnier), geoeffnet(turnier, art, 2)))
         assert ("wieder offen" in text) == (art == "loeschen")
+
+
+@pytest.mark.parametrize("art, nr, anzahl", [("einfuegen", 0, 4), ("loeschen", 1, 2)])
+def test_doppelklick_speichert_einmal(turnier, art, nr, anzahl):
+    """Auch Löschen: Spiel 2 ist hier gleich wie Spiel 1, der zweite Klick sähe also denselben Stand."""
+    turnier.spiel_aendern(stand(turnier), 2, bauen(turnier, ["A", "B"], SAU))
+    ui = {"turnier": "K", "tisch": "Ober", "runde": 1}
+    ui = korrektur.dialog_oeffnen(turnier, stand(turnier), ui, art, nr)
+    ui["auswahl"] = ["A", "B"]
+    meldungen = {korrektur.einmal_speichern(turnier, dict(ui)) for _ in range(2)}
+    assert len(meldungen) == 1 and len(stand(turnier).spiele) == anzahl

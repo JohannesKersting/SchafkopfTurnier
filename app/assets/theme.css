@@ -838,3 +838,15 @@ html.hl-offen {
     break-inside: avoid;
   }
 }
+
+/* Hinweis bei fehlender Verbindung, siehe verbindung.js */
+.verbindung {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2000;
+  margin: 0;
+  border-radius: 0;
+  text-align: center;
+}

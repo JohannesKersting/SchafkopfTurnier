@@ -4,6 +4,8 @@ beginnen.
 
 Wie auf der Tischseite landen alle Buttons in einem Callback. Der Zustand des Dialogs steht im dcc.Store."""
 
+import threading
+import uuid
 from urllib.parse import quote
 
 import dash_bootstrap_components as dbc
@@ -16,13 +18,16 @@ from turnier import Turnier, TurnierFehler
 
 KORREKTUREN = {"Geändert": "warning", "Eingefügt": "warning", "Gelöscht": "danger", "Zurückgenommen": "danger"}
 
+_speicher_lock = threading.Lock()
+_gespeichert: dict[str, str] = {}  # Kennung eines Dialogs -> Meldung, wenn er schon gespeichert hat
+
 
 def layout(turnier: Turnier, tisch: str, runde: int):
     return dbc.Container([
         deko.titel(f"Korrektur Tisch {tisch}", f"{turnier.name} · Runde {runde}"),
         navigation(turnier, tisch, runde),
         dcc.Store(id="korrektur-ui", data={"turnier": turnier.name, "tisch": tisch, "runde": runde}),
-        dcc.Store(id="korrektur-stand", data=turnier.datenstand()),
+        dcc.Store(id="korrektur-stand", data=turnier.tisch_stand(runde, tisch)),
         dcc.Interval(id="korrektur-takt", interval=3000),
         html.Div(id="korrektur-meldung"),
         html.Div(id="korrektur-inhalt", children=inhalt(turnier, tisch, runde)),
@@ -52,7 +57,10 @@ def btn(label, aktion, wert="", **kwargs):
 
 def inhalt(turnier: Turnier, tisch: str, runde: int):
     tr = turnier.tischrunde(runde, tisch)
-    if not tr:
+    if fehler := turnier.tisch_fehler(runde, tisch):
+        teile = [dbc.Alert([fehler, html.Div("Der Tisch ist gesperrt, bis die Datei wieder stimmt. Frühere Stände "
+                                             "liegen im Ordner backup.", className="small mt-2")], color="danger")]
+    elif not tr:
         teile = [html.P("Der Tisch ist in dieser Runde noch nicht angelegt.", className="text-muted")]
     else:
         voll = turnier.runde_beendet(tr)
@@ -147,7 +155,7 @@ def formular(turnier: Turnier, tr, ui: dict) -> dict:
 def dialog_oeffnen(turnier: Turnier, tr, ui: dict, art: str, nr: int) -> dict:
     """Neuer Zustand mit den Werten des Spiels `nr`, beim Einfügen leer."""
     ui = {k: ui[k] for k in ("turnier", "tisch", "runde")}
-    ui.update(dialog=art, nr=nr, kennungen=tr.kennungen(), grund="", auswahl=[], soloart=None, stufe=wertung.STUFEN[0],
+    ui.update(dialog=art, dialog_id=uuid.uuid4().hex, nr=nr, kennungen=tr.kennungen(), grund="", auswahl=[], soloart=None, stufe=wertung.STUFEN[0],
               laufende=0, herzsolo=False, zusammengeworfen=False)
     if art == "einfuegen":
         ui["nr"] = len(tr.spiele)  # hinter welchem Spiel
@@ -289,6 +297,14 @@ def speichern(turnier: Turnier, tr, ui: dict) -> str:
     return f"Spiel {nr + 1} eingefügt."
 
 
+def einmal_speichern(turnier: Turnier, ui: dict) -> str:
+    """Jeder Dialog speichert höchstens einmal. Bei einem Doppelklick bekommt der zweite Klick die Meldung des ersten."""
+    with _speicher_lock:
+        if ui["dialog_id"] not in _gespeichert:
+            _gespeichert[ui["dialog_id"]] = speichern(turnier, stand_pruefen(turnier, ui), ui)
+        return _gespeichert[ui["dialog_id"]]
+
+
 def stand_pruefen(turnier: Turnier, ui: dict):
     """Bricht ab, wenn sich das Spiel im Dialog oder eines davor seit dem Öffnen geändert hat."""
     tr = turnier.tischrunde(ui["runde"], ui["tisch"])
@@ -329,12 +345,12 @@ def aktion(_, __, ui):
             ui["grund"] = felder.get("grund") or ""
             if "nr" in felder:
                 ui["nr"] = int(felder["nr"])  # dbc.Select liefert Text
-            tr = stand_pruefen(turnier, ui)
             if aktion == "speichern":
-                meldung = speichern(turnier, tr, ui)
+                meldung = einmal_speichern(turnier, ui)
                 return (inhalt(turnier, ui["tisch"], ui["runde"]),
                         dbc.Alert(meldung, color="success", duration=4000, className="meldung py-2"),
                         no_update, False, no_update)
+            tr = stand_pruefen(turnier, ui)
             auswahl_aendern(turnier, tr, ui, aktion, wert)
     except TurnierFehler as e:
         return (inhalt(turnier, ui["tisch"], ui["runde"]),
@@ -353,6 +369,6 @@ def aktion(_, __, ui):
 def aktualisieren(_, stand, ui):
     """Zeigt neue Spiele vom Tisch von selbst an."""
     turnier = Turnier.laden(ui["turnier"])
-    if not turnier or (neu := turnier.datenstand()) == stand:
+    if not turnier or (neu := turnier.tisch_stand(ui["runde"], ui["tisch"])) == stand:
         raise PreventUpdate
     return inhalt(turnier, ui["tisch"], ui["runde"]), neu

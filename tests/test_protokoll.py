@@ -50,3 +50,10 @@ def test_leer(turnier):
     assert "Noch keine Einträge" in str(protokoll.inhalt(turnier, protokoll.CHRONOLOGISCH, True))
     schreiben(turnier, 1, "Ober", ("10:00:00", "Eingetragen", "o1"))
     assert "Bisher keine Korrekturen" in str(protokoll.inhalt(turnier, protokoll.CHRONOLOGISCH, True))
+
+
+def test_html_ist_maskiert_und_vollstaendig(turnier):
+    schreiben(turnier, 1, "Ober", *[("10:00:00", "Eingetragen", f"<b>{i}</b> & \"x\"") for i in range(300)])
+    html = protokoll.als_html(protokoll.inhalt(turnier, protokoll.CHRONOLOGISCH, False))
+    assert html.count("<tr>") == 300 and "<b>" not in html
+    assert "&lt;b&gt;299&lt;/b&gt; &amp; &quot;x&quot;" in html and 'href="/admin/P/Ober/1"' in html

@@ -35,6 +35,10 @@ class TurnierFehler(Exception):
     """Fehler, die dem Benutzer angezeigt werden."""
 
 
+class DateiFehler(TurnierFehler):
+    """Eine Datei lässt sich nicht lesen, z.B. nach einem Fehler beim Bearbeiten von Hand."""
+
+
 def cache_leeren() -> None:
     _cache.clear()
 
@@ -53,6 +57,36 @@ def _gecacht(pfad: str, lader):
     wert = lader(pfad)
     _cache[pfad] = (version, wert)
     return wert
+
+
+def _letzter_lesbarer(pfad: str, lader):
+    """Wie _gecacht, aber ohne Fehler: Ist die Datei gerade kaputt, gilt der letzte lesbare Stand, sonst None.
+    So reißt eine kaputte Datei nicht die Seiten mit, die alle Tische zeigen."""
+    try:
+        return _gecacht(pfad, lader)
+    except DateiFehler:
+        eintrag = _cache.get(pfad)
+        return eintrag[1] if eintrag else None
+
+
+def _lesefehler(pfad: str, lader) -> str | None:
+    try:
+        _gecacht(pfad, lader)
+    except DateiFehler as e:
+        return str(e)
+    return None
+
+
+def _versionen(pfade: list[str]) -> str:
+    """Kennung für den Stand einiger Dateien, fehlende zählen mit."""
+    versionen = []
+    for pfad in pfade:
+        try:
+            stat = os.stat(pfad)
+            versionen.append((stat.st_mtime_ns, stat.st_size, stat.st_ino))
+        except OSError:
+            versionen.append(None)
+    return str(versionen)
 
 
 def _atomar_schreiben(pfad: str, inhalt: str, sichern: bool = True) -> None:
@@ -215,17 +249,25 @@ class Turnier:
     def laden(cls, name: str) -> "Turnier | None":
         if name_fehler(name, "Turniere"):
             return None
-        return _gecacht(os.path.join(einstellungen.DATA_DIR, name, CONFIG_DATEI), cls._aus_datei)
+        return _letzter_lesbarer(os.path.join(einstellungen.DATA_DIR, name, CONFIG_DATEI), cls._aus_datei)
+
+    @classmethod
+    def config_fehler(cls, name: str) -> str | None:
+        """Meldung, wenn sich die turnier.yaml gerade nicht lesen lässt."""
+        return _lesefehler(os.path.join(einstellungen.DATA_DIR, name, CONFIG_DATEI), cls._aus_datei)
 
     @classmethod
     def _aus_datei(cls, pfad: str) -> "Turnier":
-        with open(pfad, encoding="utf-8") as f:
-            daten = yaml.safe_load(f)
-        daten["name"] = os.path.basename(os.path.dirname(pfad))
-        daten["tische"] = [str(t) for t in daten["tische"]]
-        daten["spieler"] = [str(s) for s in daten["spieler"]]
-        daten["tarife"] = {**STANDARD_TARIFE, **(daten.get("tarife") or {})}
-        return cls(**daten)
+        try:
+            with open(pfad, encoding="utf-8") as f:
+                daten = yaml.safe_load(f)
+            daten["name"] = os.path.basename(os.path.dirname(pfad))
+            daten["tische"] = [str(t) for t in daten["tische"]]
+            daten["spieler"] = [str(s) for s in daten["spieler"]]
+            daten["tarife"] = {**STANDARD_TARIFE, **(daten.get("tarife") or {})}
+            return cls(**daten)
+        except (OSError, yaml.YAMLError, ValueError, KeyError, TypeError) as e:
+            raise DateiFehler(f"{CONFIG_DATEI} lässt sich nicht lesen: {e}") from e
 
     def speichern(self) -> None:
         inhalt = yaml.safe_dump(asdict(self), allow_unicode=True, sort_keys=False)
@@ -253,8 +295,25 @@ class Turnier:
         return os.path.join(self.pfad, f"runde{runde}_{tisch}_{art}.tsv")
 
     def tischrunde(self, runde: int, tisch: str) -> Tischrunde | None:
-        return _gecacht(self.tisch_datei(runde, tisch, "spiele"),
-                        lambda pfad: _spiele_lesen(pfad, runde, tisch))
+        """None, wenn der Tisch nicht angelegt ist. Bei einer kaputten Datei der letzte lesbare Stand, falls es einen
+        gibt (siehe tisch_fehler); Schreiben ist dann nicht möglich, weil dabei immer die Datei selbst gelesen wird."""
+        return _letzter_lesbarer(self.tisch_datei(runde, tisch, "spiele"),
+                                 lambda pfad: _spiele_lesen(pfad, runde, tisch))
+
+    def tisch_fehler(self, runde: int, tisch: str) -> str | None:
+        """Meldung, wenn sich die Spiele-Datei gerade nicht lesen lässt."""
+        return _lesefehler(self.tisch_datei(runde, tisch, "spiele"), lambda pfad: _spiele_lesen(pfad, runde, tisch))
+
+    def dateifehler(self) -> list[str]:
+        """Meldungen zu allen Dateien des Turniers, die sich gerade nicht lesen lassen."""
+        meldungen = [self.config_fehler(self.name)]
+        meldungen += [self.tisch_fehler(runde, tisch) for runde in range(1, self.runden + 1) for tisch in self.tische]
+        return [m for m in meldungen if m]
+
+    def tisch_stand(self, runde: int, tisch: str) -> str:
+        """Wie datenstand, aber nur für einen Tisch in einer Runde."""
+        return _versionen([os.path.join(self.pfad, CONFIG_DATEI)] +
+                          [self.tisch_datei(runde, tisch, art) for art in ("spiele", "protokoll")])
 
     def datenstand(self) -> str:
         """Kennung des aktuellen Stands aller Dateien des Turniers (auch QR-Codes). Ändert sich, sobald
@@ -302,6 +361,7 @@ class Turnier:
         """Ein Spiel mit berechneten Punkten, noch ohne Nummer und Geber (siehe Tischrunde.nummerieren)."""
         if spielart == wertung.ZUSAMMENGEWORFEN and not self.zusammenwerfen_erlaubt:
             raise TurnierFehler("Zusammenwerfen ist in diesem Turnier nicht erlaubt.")
+        laufende = int(laufende)
         punkte = wertung.punkte_aenderungen(self.tarife, spieler, gewinner, spielart, stufe, laufende)
         solist = wertung.solospieler(spieler, gewinner) if spielart in (wertung.SOLO, wertung.WENZ) else ""
         return {
@@ -428,22 +488,59 @@ def spiel_text(spiel: dict) -> str:
 
 
 def _protokoll_lesen(pfad: str) -> list[dict]:
-    with open(pfad, encoding="utf-8-sig", newline="") as f:
+    with open(pfad, encoding="utf-8-sig", errors="replace", newline="") as f:
         return [{s: zeile.get(s) or "" for s in PROTOKOLL_SPALTEN} for zeile in csv.DictReader(f, delimiter=TRENNZEICHEN)]
 
 
 def _spiele_lesen(pfad: str, runde: int, tisch: str) -> Tischrunde:
     """Liest die Spiele-Datei. Spalten: SPIELE_SPALTEN, danach eine Spalte pro Spieler."""
-    with open(pfad, encoding="utf-8-sig", newline="") as f:
-        zeilen = [z for z in csv.reader(f, delimiter=TRENNZEICHEN) if any(zelle.strip() for zelle in z)]
-    n = len(SPIELE_SPALTEN)
-    spieler = zeilen[0][n:]
-    spiele = []
-    for zeile in zeilen[1:]:
-        spiel = dict(zip(SPIELE_SPALTEN, zeile[:n]))
-        spiel["laufende"] = int(spiel["laufende"] or 0)
-        spiel["punkte"] = {s: int(p) for s, p in zip(spieler, zeile[n:])}
-        spiele.append(spiel)
+    try:
+        with open(pfad, encoding="utf-8-sig", newline="") as f:
+            zeilen = [z for z in csv.reader(f, delimiter=TRENNZEICHEN) if any(zelle.strip() for zelle in z)]
+        spieler, spiele = _spiele_pruefen(zeilen)
+    except (OSError, csv.Error, ValueError) as e:
+        raise DateiFehler(f"Tisch {tisch}, Runde {runde}: {os.path.basename(pfad)} lässt sich nicht lesen: {e}") from e
     tr = Tischrunde(runde, tisch, spieler, spiele)
     tr.nummerieren()
     return tr
+
+
+def _spiele_pruefen(zeilen: list[list[str]]) -> tuple[list[str], list[dict]]:
+    """Spieler und Spiele aus den Zeilen der Datei. ValueError, wenn etwas fehlt oder nicht passt."""
+    n = len(SPIELE_SPALTEN)
+    if not zeilen:
+        raise ValueError("Die Datei ist leer.")
+    spieler = _ohne_leere_am_ende(zeilen[0][n:])
+    if zeilen[0][:n] != SPIELE_SPALTEN or len(spieler) != 4 or len(set(spieler)) != 4 or not all(spieler):
+        raise ValueError("In der ersten Zeile müssen die Spaltennamen und vier verschiedene Spieler stehen.")
+    spiele = []
+    for nr, zeile in enumerate(zeilen[1:], start=1):
+        punkte = _ohne_leere_am_ende(zeile[n:])
+        spiel = dict(zip(SPIELE_SPALTEN, zeile[:n]))
+        if len(punkte) != 4:
+            raise ValueError(f"Bei Spiel {nr} fehlen Spalten oder es sind zu viele.")
+        if spiel["spielart"] not in [*wertung.LAUFENDE, wertung.ZUSAMMENGEWORFEN]:
+            raise ValueError(f"Bei Spiel {nr} gibt es die Spielart '{spiel['spielart']}' nicht.")
+        try:
+            spiel["laufende"] = _ganzzahl(spiel["laufende"] or "0")
+            spiel["punkte"] = {s: _ganzzahl(p) for s, p in zip(spieler, punkte)}
+        except (ValueError, OverflowError):
+            raise ValueError(f"Bei Spiel {nr} steht keine ganze Zahl, wo eine stehen muss.") from None
+        spiele.append(spiel)
+    return spieler, spiele
+
+
+def _ohne_leere_am_ende(zellen: list[str]) -> list[str]:
+    """Tabellenprogramme hängen beim Speichern manchmal leere Spalten an."""
+    ende = len(zellen)
+    while ende and not zellen[ende - 1].strip():
+        ende -= 1
+    return zellen[:ende]
+
+
+def _ganzzahl(text: str) -> int:
+    """Auch "3.0" zählt, das machen manche Tabellenprogramme aus einer 3."""
+    zahl = float(text)
+    if zahl != int(zahl):
+        raise ValueError(text)
+    return int(zahl)

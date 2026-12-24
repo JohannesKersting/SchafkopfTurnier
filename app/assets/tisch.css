@@ -76,6 +76,14 @@
   width: 100%;
 }
 
+/* Unsichtbares Feld von Dash, in voller Breite ragt es rechts heraus. Das Handy macht dann die ganze Seite breiter,
+   und Meldungen am unteren Rand liegen außerhalb des Bildschirms. */
+.kachel .dash-dropdown-focus-target {
+  left: 0;
+  width: 100%;
+  min-width: 0;
+}
+
 .kachel-name {
   font-size: 1.35rem;
   font-weight: 700;

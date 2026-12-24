@@ -60,6 +60,9 @@ def turnier_eintraege():
     eintraege = []
     for name in namen:
         turnier = Turnier.laden(name)
+        if fehler := Turnier.config_fehler(name):
+            eintraege.append(dbc.ListGroupItem([html.Strong(name), dbc.Alert(fehler, color="danger", className="mb-0")]))
+            continue
         eintraege.append(dbc.ListGroupItem([
             html.Div(dcc.Link(html.Strong(name), href=f"/{quote(name)}")),
             html.Small(str(turnier), className="text-muted d-block"),

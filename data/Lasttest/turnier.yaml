@@ -43,4 +43,4 @@ tarife:
   sie: 4
 zusammenwerfen_erlaubt: false
 basis_url: http://localhost:8098
-wlan_qr_zeigen: false
+wlan_qr_zeigen: true

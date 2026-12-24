@@ -42,3 +42,4 @@ tarife:
   sie: 4
 zusammenwerfen_erlaubt: false
 basis_url: http://172.20.10.2:8050
+wlan_qr_zeigen: true
