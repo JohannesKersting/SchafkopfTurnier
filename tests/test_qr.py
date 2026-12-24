@@ -1,10 +1,13 @@
 import os
+import socket
+import subprocess
 
 import pytest
 
 import einstellungen
 import qr
 import turnier as t
+from seiten import admin
 
 
 @pytest.fixture
@@ -50,3 +53,36 @@ def test_wlan_nur_auf_der_frisch_erzeugten_druckseite(turnier, monkeypatch):
         assert "geheim123" not in f.read()
     turnier.wlan_qr_zeigen = False
     assert "geheim123" not in wlan.tischzettel_seite(turnier)
+
+
+# --- Adresse dieses Rechners ---
+
+@pytest.fixture
+def ohne_internet(monkeypatch):
+    class KeinWeg(socket.socket):
+        def connect(self, _):
+            raise OSError("Network is unreachable")
+    monkeypatch.setattr(qr.socket, "socket", KeinWeg)
+
+
+def karten(monkeypatch, *zeilen):
+    text = "\n".join(f"{i}: {name}    inet {ip}/24 brd 1.2.3.4 scope global {name}" for i, (name, ip) in enumerate(zeilen))
+    monkeypatch.setattr(qr.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=text))
+
+
+def test_adresse_im_wlan_ohne_internet(ohne_internet, monkeypatch):
+    karten(monkeypatch, ("docker0", "172.17.0.1"), ("enp3s0", "10.0.0.5"), ("wlp2s0", "192.168.4.2"))
+    assert qr.lokale_basis_url() == f"http://192.168.4.2:{einstellungen.PORT}"
+
+
+def test_admin_ohne_netz(ohne_internet, monkeypatch, tmp_path):
+    monkeypatch.setattr(einstellungen, "DATA_DIR", str(tmp_path))
+    karten(monkeypatch)
+    assert qr.lokale_basis_url() == ""
+    admin.layout()
+
+
+def test_admin_warnt_bei_anderer_adresse():
+    turnier = t.Turnier("A", 1, 1, 0, ["Ober"], list("ABCD"), basis_url="http://10.0.0.5:8050/")
+    assert "neu erzeugen" not in str(admin.qr_adresse(turnier, "http://10.0.0.5:8050"))
+    assert "neu erzeugen" in str(admin.qr_adresse(turnier, "http://192.168.4.2:8050"))

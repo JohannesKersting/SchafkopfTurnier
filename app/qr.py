@@ -5,6 +5,7 @@ import html
 import os
 import re
 import socket
+import subprocess
 from urllib.parse import quote
 
 import qrcode
@@ -20,15 +21,28 @@ QR_HINTERGRUND = "#fffaf0"
 
 
 def lokale_basis_url() -> str:
-    """URL dieses Rechners im lokalen Netz. Der UDP-Socket sendet nichts, er ermittelt nur
+    """URL dieses Rechners im lokalen Netz, leer ohne Netz. Der UDP-Socket sendet nichts, er ermittelt nur
     die Netzwerkschnittstelle, über die das Internet erreichbar wäre."""
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             s.connect(("8.8.8.8", 80))
             ip = s.getsockname()[0]
-    except OSError:
-        ip = socket.gethostbyname(socket.gethostname())
-    return f"http://{ip}:{einstellungen.PORT}"
+    except OSError:  # z.B. ein WLAN ohne Internet
+        ip = _ip_der_netzwerkkarten()
+    return f"http://{ip}:{einstellungen.PORT}" if ip else ""
+
+
+def _ip_der_netzwerkkarten() -> str | None:
+    """Adresse aus `ip addr` (Linux), WLAN vor Kabel. Virtuelle Netze zählen nicht, dort sind keine Handys."""
+    try:
+        ausgabe = subprocess.run(["ip", "-4", "-o", "addr", "show", "up", "scope", "global"],
+                                 capture_output=True, text=True, timeout=3).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    karten = re.findall(r"^\d+:\s+(\S+)\s+inet ([\d.]+)", ausgabe, re.MULTILINE)
+    echte = [(not name.startswith("wl"), ip) for name, ip in karten
+             if not name.startswith(("docker", "br-", "veth", "virbr", "tun", "tap", "wg"))]
+    return min(echte, key=lambda e: e[0])[1] if echte else None
 
 
 def tisch_url(basis_url: str, turnier: str, tisch: str, runde: int) -> str:

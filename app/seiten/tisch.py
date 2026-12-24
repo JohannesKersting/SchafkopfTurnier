@@ -62,7 +62,7 @@ def ansicht(turnier: Turnier, ui: dict, meldung=None, farbe="danger"):
     teile = [dbc.Alert(meldung, color=farbe, dismissable=True, className="py-2 meldung",
                        duration=2500 if farbe in ("success", "warning") else None)] if meldung else []
     if not tr:
-        teile += setup_ansicht(turnier, ui["runde"], ui.get("sitze"))
+        teile += setup_ansicht(turnier, ui["runde"], ui["tisch"], ui.get("sitze"))
     elif ui.get("phase") == "verlauf":
         teile += verlauf_ansicht(turnier, tr)
     elif turnier.runde_beendet(tr):
@@ -86,7 +86,20 @@ def freie_spieler(turnier: Turnier, runde: int) -> list[str]:
     return [s for s in turnier.spieler if s not in belegt]
 
 
-def setup_ansicht(turnier: Turnier, runde: int, sitze: list | None = None):
+def runden_hinweis(turnier: Turnier, runde: int, tisch: str):
+    """Warnt, wenn wahrscheinlich der Code der falschen Runde gescannt wurde. Sperrt nichts."""
+    if runde == 1 or turnier.tisch_fehler(runde - 1, tisch):
+        return None
+    vorige = turnier.tischrunde(runde - 1, tisch)
+    if vorige and turnier.runde_beendet(vorige):
+        return None
+    text = "noch nicht beendet" if vorige else "noch nicht gespielt"
+    return dbc.Alert([html.Strong(f"Runde {runde - 1} ist an diesem Tisch {text}."),
+                      f" Habt ihr den richtigen Code gescannt? Dieser hier ist für Runde {runde}."],
+                     color="warning", className="py-2")
+
+
+def setup_ansicht(turnier: Turnier, runde: int, tisch: str, sitze: list | None = None):
     """`sitze` sind schon gewählte Spieler, sie bleiben nach einer Fehlermeldung stehen."""
     frei = freie_spieler(turnier, runde)
     gewaehlt = [s if s in frei else None for s in sitze or [None] * 4]
@@ -101,6 +114,7 @@ def setup_ansicht(turnier: Turnier, runde: int, sitze: list | None = None):
         for i in range(4)
     ]
     return [
+        runden_hinweis(turnier, runde, tisch),
         html.P(f"Runde {runde}: Wer sitzt am Tisch?", className="text-center fw-bold"),
         html.P("Im Uhrzeigersinn, beginnend links von dir. Du selbst kommst zuletzt.",
                className="text-center small text-muted"),
@@ -173,6 +187,7 @@ def frage(art: str, tr):
     }[art]
     return [html.Div([
         html.P(text, className="text-center fw-bold mt-3"),
+        html.P(spiel_text(tr.spiele[-1]), className="text-center") if art == "rueckgaengig" else None,
         html.Div([
             btn("Ja", art, color="danger" if art == "rueckgaengig" else "primary", className="flex-fill"),
             btn("Nein", "abbrechen", color="secondary", outline=True, className="flex-fill"),

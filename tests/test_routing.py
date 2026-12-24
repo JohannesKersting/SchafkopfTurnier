@@ -92,3 +92,12 @@ def test_fremde_koennen_keine_admin_callbacks_ausloesen():
 ])
 def test_eigene_adresse(adresse, eigene):
     assert zugriff.ist_eigene_adresse(adresse) == eigene
+
+
+def test_anfragen_fremder_webseiten():
+    """Ohne Erlaubnis können fremde Webseiten nur solche Formate schicken, kein JSON."""
+    with app_haupt.server.test_client() as client:
+        for art in ("text/plain", "application/x-www-form-urlencoded", None):
+            antwort = client.post("/_dash-update-component", data='{"output": "korrektur-stand.data"}',
+                                  content_type=art, environ_base={"REMOTE_ADDR": "127.0.0.1"})
+            assert antwort.status_code == 415

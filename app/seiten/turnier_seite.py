@@ -308,11 +308,15 @@ def aktualisieren(_, runde, tab, name, staende):
         raise PreventUpdate
     stand = turnier.datenstand()
     staende = staende or {}
+    if ctx.triggered_id == "turnier-verlauf_runde":
+        tab = "verlauf"
     if not tab:
         raise PreventUpdate  # Der Browser hat den gemerkten Tab noch nicht gemeldet
-    if ctx.triggered_id == "turnier-verlauf_runde":
-        tab = "verlauf"  # Andere Runde gewählt: Grafik muss neu, auch wenn sich keine Datei geändert hat
-    elif staende.get(tab) == stand:
+    if tab == "verlauf":
+        # Die gezeichnete Runde gehört dazu: Geht der Klick auf eine Runde unter, z.B. weil gleich danach der Tab
+        # gewechselt wird, zeichnet die nächste Aktualisierung die Grafik neu
+        stand = f"{stand}|{runde}"
+    if staende.get(tab) == stand:
         raise PreventUpdate
     return (
         rangliste_tabelle(turnier) if tab == "rangliste" else no_update,

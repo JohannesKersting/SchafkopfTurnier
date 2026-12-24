@@ -198,3 +198,21 @@ def test_kaputte_datei_sperrt_den_tisch(offen):
     with open(pfad, "w", encoding="utf-8") as f:
         f.write(heil)
     assert "Gewinner antippen" in tippen(ui, ("neu", ""))[0]
+
+
+def test_rueckgaengig_zeigt_das_spiel(offen):
+    tippen(handy(offen), *ANNA_BERT, ("bestaetigen", ""))
+    text, _ = tippen(handy(offen), ("frage", "rueckgaengig"))
+    assert "Spiel 1 wirklich löschen?" in text and "Sauspiel: A +1, B +1, C -1, D -1" in text
+
+
+def test_warnung_beim_code_der_falschen_runde(turnier):
+    def sitzwahl(runde):
+        return texte(tisch.ansicht(turnier, {"turnier": "T", "tisch": "Ober", "runde": runde}))
+
+    assert "richtigen Code" not in sitzwahl(1)
+    assert "Runde 1 ist an diesem Tisch noch nicht gespielt" in sitzwahl(2)
+    tr = turnier.tisch_anlegen(1, "Ober", list("ABCD"))
+    assert "Runde 1 ist an diesem Tisch noch nicht beendet" in sitzwahl(2)
+    turnier.spiel_eintragen(tr, ["A", "B"], wertung.SAUSPIEL)
+    assert "richtigen Code" not in sitzwahl(2)

@@ -56,10 +56,11 @@ der Stick weg oder voll; das Eintragen läuft trotzdem weiter.
 | Falsches Spiel bemerkt, aber nicht das letzte | Turnierleitung korrigiert es im Admin unter „Spiele korrigieren“ (siehe Korrekturen) |
 | Ein Spieler sitzt unter falschem Namen am Tisch | Name in der Spiele-Datei ändern (siehe Korrekturen) |
 | Seiten melden, dass sich eine Datei nicht lesen lässt | Der genannte Tisch ist gesperrt, die anderen spielen weiter. Datei reparieren oder passende Kopie aus `backup/` darüberkopieren (siehe Backup), am Handy „Erneut versuchen“ |
+| Handy warnt bei der Sitzwahl, dass die vorige Runde noch nicht beendet ist | Wahrscheinlich den Code der falschen Runde gescannt. Der richtige steht auf demselben Zettel. Wurde schon gestartet: Tisch zurücksetzen (siehe Korrekturen) |
 | Handy zeigt „Keine Verbindung zum Laptop“ | WLAN am Handy prüfen. Der Hinweis verschwindet von selbst, danach den letzten Tipp wiederholen; doppelt eingetragen wird dabei nichts |
 | Handy meldet „Spiel … ist schon eingetragen“ | Ein anderes Handy war schneller, oder die Antwort ging im WLAN verloren. Mit dem nächsten Spiel weitermachen |
 | App abgestürzt oder Laptop neu gestartet | App neu starten, die Daten liegen in den Dateien |
-| IP des Laptops hat sich geändert | Im Admin „QR-Codes neu erzeugen“, dann auf dem Beamer im Tab Tische „Alle QR-Codes anzeigen“, die Schreiber scannen dort neu |
+| IP des Laptops hat sich geändert (der Admin warnt beim Turnier, wenn die Codes nicht mehr passen) | Im Admin „QR-Codes neu erzeugen“, dann auf dem Beamer im Tab Tische „Alle QR-Codes anzeigen“, die Schreiber scannen dort neu |
 | Laptop fällt aus | Auf einem anderen Rechner den Turnierordner vom USB-Stick nach `data/` kopieren, die App starten, QR-Codes neu erzeugen und wie bei geänderter IP über den Beamer scannen |
 
 ## Anleitung

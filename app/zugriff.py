@@ -40,7 +40,11 @@ def callbacks_schuetzen(server: flask.Flask) -> None:
     def pruefen():
         if not flask.request.path.endswith("/_dash-update-component"):
             return None
-        daten = flask.request.get_json(force=True, silent=True)
+        # Eine fremde Webseite kann den Browser dieses Rechners Anfragen hierher schicken lassen, aber ohne
+        # Erlaubnis der App nicht als JSON. Dash selbst schickt immer JSON.
+        if not flask.request.is_json:
+            flask.abort(415)
+        daten = flask.request.get_json(silent=True)
         ausgabe = str(daten.get("output")) if isinstance(daten, dict) else ""
         if any(praefix in ausgabe for praefix in GESCHUETZTE_IDS) and not ist_host():
             flask.abort(403)

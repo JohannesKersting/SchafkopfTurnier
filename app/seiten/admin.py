@@ -38,7 +38,8 @@ def turnier_liste():
         html.H2("Turniere"),
         dbc.Label("Basis-URL für QR-Codes"),
         dbc.Input(id="admin-basis_url", value=qr.lokale_basis_url()),
-        dbc.FormText("Wird in neue QR-Codes geschrieben. Muss die Adresse dieses Rechners im Turnier-WLAN sein."),
+        dbc.FormText("Wird in neue QR-Codes geschrieben. Muss die Adresse dieses Rechners im Turnier-WLAN sein. "
+                     "Ist das Feld leer, wurde kein Netz gefunden: verbinden und die Seite neu laden."),
         html.Div(id="admin-turnier_liste", className="my-3", children=turnier_eintraege()),
         dbc.Button("Cache leeren", id="admin-cache_leeren", color="secondary", outline=True, size="sm"),
         dbc.Alert(id="admin-meldung", is_open=False, dismissable=True, className="mt-3"),
@@ -53,11 +54,23 @@ def tisch_links(turnier: Turnier, titel: str, basis: str):
         for tisch in turnier.tische], className="small mt-1")
 
 
+def qr_adresse(turnier: Turnier, aktuell: str):
+    """Für welche Adresse die QR-Codes erzeugt wurden, mit Warnung, wenn der Rechner jetzt eine andere hat."""
+    if not turnier.basis_url:
+        return html.Div("Noch keine QR-Codes erzeugt.", className="small text-danger")
+    teile = [html.Div(f"QR-Codes gelten für {turnier.basis_url}", className="small text-muted")]
+    if aktuell and turnier.basis_url.rstrip("/") != aktuell:
+        teile.append(html.Div(f"Dieser Rechner hat gerade die Adresse {aktuell}. Wird das Turnier hier gespielt, "
+                              "bitte die QR-Codes neu erzeugen.", className="small text-danger"))
+    return html.Div(teile, className="mt-2")
+
+
 def turnier_eintraege():
     namen = t.turnier_liste()
     if not namen:
         return html.P("Noch keine Turniere.", className="text-muted")
     eintraege = []
+    aktuell = qr.lokale_basis_url()
     for name in namen:
         turnier = Turnier.laden(name)
         if fehler := Turnier.config_fehler(name):
@@ -69,6 +82,7 @@ def turnier_eintraege():
             tisch_links(turnier, "Tischseiten", f"/{quote(name)}"),
             tisch_links(turnier, "Spiele korrigieren", f"/admin/{quote(name)}"),
             html.Div(html.A("Protokoll aller Tische", href=f"/admin/{quote(name)}/protokoll"), className="small mt-1"),
+            qr_adresse(turnier, aktuell),
             html.Div([
                 dbc.Button("QR-Codes neu erzeugen", id={"type": "admin-qr", "turnier": name},
                            size="sm", color="secondary", outline=True, className="me-2 mt-2"),
@@ -86,18 +100,21 @@ def turnier_eintraege():
     Output("admin-meldung", "children", allow_duplicate=True),
     Output("admin-meldung", "color", allow_duplicate=True),
     Output("admin-meldung", "is_open", allow_duplicate=True),
+    Output("admin-turnier_liste", "children", allow_duplicate=True),
     Input({"type": "admin-qr", "turnier": ALL}, "n_clicks"),
     State("admin-basis_url", "value"),
     prevent_initial_call=True,
 )
 def qr_neu_erzeugen(klicks, basis_url):
     if not any(klicks):
-        return no_update, no_update, no_update
+        return no_update, no_update, no_update, no_update
+    if not (basis_url or "").strip():
+        return "Ohne Basis-URL gibt es keine QR-Codes. Ist der Rechner im WLAN?", "danger", True, no_update
     turnier = Turnier.laden(ctx.triggered_id["turnier"])
-    turnier.basis_url = (basis_url or "").strip()
+    turnier.basis_url = basis_url.strip()
     turnier.speichern()
     ordner = qr.qr_codes_erzeugen(turnier)
-    return f"QR-Codes für {turnier.basis_url} erzeugt in {ordner}", "success", True
+    return f"QR-Codes für {turnier.basis_url} erzeugt in {ordner}", "success", True, turnier_eintraege()
 
 
 @callback(
@@ -109,6 +126,8 @@ def qr_neu_erzeugen(klicks, basis_url):
 )
 def wlan_qr_umschalten(_):
     turnier = Turnier.laden(ctx.triggered_id["turnier"])
+    if turnier.wlan_qr_zeigen == bool(ctx.triggered[0]["value"]):
+        return no_update, no_update, no_update  # Nur die Liste wurde neu gezeichnet, niemand hat geschaltet
     turnier.wlan_qr_zeigen = bool(ctx.triggered[0]["value"])
     turnier.speichern()
     if turnier.wlan_qr_zeigen:
@@ -275,5 +294,8 @@ def erstellen(_, name, runden, spiele, startpunkte, sauspiel, solo, schneider, l
         turnier.erstellen()
     except TurnierFehler as e:
         return str(e), "danger", True, no_update
+    if not turnier.basis_url:
+        return (f"Turnier erstellt, aber noch ohne QR-Codes, weil die Basis-URL fehlt: {turnier}", "warning", True,
+                turnier_eintraege())
     qr.qr_codes_erzeugen(turnier)
     return f"Turnier erstellt: {turnier}", "success", True, turnier_eintraege()
