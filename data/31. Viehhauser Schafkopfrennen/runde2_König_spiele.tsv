@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Sepp W.	Rogat	Johannes K.	Johannes B.
+1	Sepp W.	Sauspiel	Spiel	0			-1	1	-1	1
+2	Rogat	Sauspiel	Spiel	0			1	-1	-1	1
+3	Johannes K.	Sauspiel	Spiel	0			-1	-1	1	1
+4	Johannes B.	Sauspiel	Spiel	0			-1	1	1	-1
+5	Sepp W.	Solo	Spiel	0	Rogat		-2	6	-2	-2
+6	Rogat	Sauspiel	Spiel	0			1	-1	-1	1
+7	Johannes K.	Sauspiel	Schneider	0			2	-2	2	-2
+8	Johannes B.	Solo	Spiel	0	Sepp W.		6	-2	-2	-2
+9	Sepp W.	Sauspiel	Spiel	0			1	1	-1	-1
+10	Rogat	Sauspiel	Spiel	0			1	-1	-1	1
+11	Johannes K.	Sauspiel	Spiel	0			-1	1	1	-1
+12	Johannes B.	Sauspiel	Spiel	0			-1	-1	1	1
+13	Sepp W.	Wenz	Spiel	3	Johannes K.		-5	-5	15	-5
+14	Rogat	Sauspiel	Schneider	0			-2	2	2	-2
+15	Johannes K.	Sauspiel	Spiel	0			-1	-1	1	1
+16	Johannes B.	Sauspiel	Spiel	0			-1	-1	1	1
+17	Sepp W.	Sauspiel	Spiel	0			1	-1	-1	1
+18	Rogat	Sauspiel	Schneider	0			-2	2	2	-2
+19	Johannes K.	Sauspiel	Spiel	0			-1	1	-1	1
+20	Johannes B.	Sauspiel	Spiel	0			-1	1	-1	1
+21	Sepp W.	Sauspiel	Schneider	0			2	2	-2	-2
+22	Rogat	Sauspiel	Schneider	5			-7	7	7	-7
+23	Johannes K.	Sauspiel	Schneider	0			-2	2	-2	2
+24	Johannes B.	Wenz	Spiel	2	Rogat		-4	12	-4	-4
+25	Sepp W.	Wenz	Schwarz	2	Sepp W.		18	-6	-6	-6
+26	Rogat	Sauspiel	Schneider	0			-2	2	2	-2
+27	Johannes K.	Sauspiel	Spiel	0			-1	1	1	-1
+28	Johannes B.	Wenz	Spiel	0	Johannes B.		-2	-2	-2	6
+29	Sepp W.	Solo	Spiel	0	Johannes K.	Johannes K.	-2	-2	6	-2
+30	Rogat	Sauspiel	Spiel	0			1	1	-1	-1
+31	Johannes K.	Sauspiel	Schneider	0			-2	-2	2	2
+32	Johannes B.	Sauspiel	Spiel	0			-1	1	1	-1

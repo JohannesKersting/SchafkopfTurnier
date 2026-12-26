@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Matze	Rogat	Lonzo	Wasti
+1	Matze	Solo	Schneider	0	Rogat	Rogat	-3	9	-3	-3
+2	Rogat	Sauspiel	Spiel	0			1	1	-1	-1
+3	Lonzo	Sauspiel	Schwarz	4			-7	-7	7	7
+4	Wasti	Sauspiel	Spiel	0			-1	1	1	-1
+5	Matze	Sauspiel	Schneider	3			-5	5	5	-5
+6	Rogat	Sauspiel	Spiel	0			-1	-1	1	1
+7	Lonzo	Sauspiel	Spiel	3			-4	-4	4	4
+8	Wasti	Sauspiel	Spiel	0			1	1	-1	-1
+9	Matze	Sauspiel	Spiel	0			-1	1	-1	1
+10	Rogat	Sauspiel	Spiel	0			1	-1	1	-1
+11	Lonzo	Solo	Spiel	4	Matze		-18	6	6	6
+12	Wasti	Sauspiel	Spiel	0			1	1	-1	-1
+13	Matze	Sauspiel	Schneider	6			-8	8	8	-8
+14	Rogat	Sauspiel	Spiel	0			-1	1	-1	1
+15	Lonzo	Sauspiel	Spiel	0			-1	-1	1	1
+16	Wasti	Sauspiel	Spiel	3			-4	4	4	-4
+17	Matze	Sauspiel	Schneider	0			2	2	-2	-2
+18	Rogat	Sauspiel	Schneider	0			2	2	-2	-2
+19	Lonzo	Sauspiel	Spiel	0			1	-1	-1	1
+20	Wasti	Solo	Spiel	0	Rogat		-2	6	-2	-2
+21	Matze	Sauspiel	Spiel	0			1	1	-1	-1
+22	Rogat	Sauspiel	Spiel	0			1	-1	-1	1
+23	Lonzo	Sauspiel	Spiel	0			-1	1	1	-1
+24	Wasti	Sauspiel	Schneider	0			2	-2	2	-2
+25	Matze	Sauspiel	Spiel	5			-6	-6	6	6
+26	Rogat	Sauspiel	Spiel	0			1	1	-1	-1
+27	Lonzo	Sauspiel	Spiel	0			1	-1	-1	1
+28	Wasti	Sauspiel	Spiel	0			1	-1	-1	1
+29	Matze	Sauspiel	Schneider	3			5	-5	-5	5
+30	Rogat	Sauspiel	Spiel	0			-1	1	1	-1
+31	Lonzo	Sauspiel	Spiel	0			1	1	-1	-1
+32	Wasti	Sauspiel	Spiel	0			1	1	-1	-1

@@ -1,0 +1,38 @@
+zeit	aktion	spiel	vorher	nachher	grund
+2026-12-26 22:03:00	Angelegt			Wolfgang, Christian, Gitta, Schorsch	
+2026-12-26 22:05:26	Eingetragen	1		Sauspiel: Wolfgang +1, Christian -1, Gitta -1, Schorsch +1	
+2026-12-26 22:07:32	Eingetragen	2		Sauspiel Schneider: Wolfgang +2, Christian -2, Gitta -2, Schorsch +2	
+2026-12-26 22:09:31	Eingetragen	3		Sauspiel Schneider: Wolfgang +2, Christian -2, Gitta +2, Schorsch -2	
+2026-12-26 22:12:03	Eingetragen	4		Wenz von Wolfgang: Wolfgang +6, Christian -2, Gitta -2, Schorsch -2	
+2026-12-26 22:14:37	Eingetragen	5		Sauspiel: Wolfgang +1, Christian -1, Gitta -1, Schorsch +1	
+2026-12-26 22:17:19	Eingetragen	6		Sauspiel Schwarz mit 6 Laufenden: Wolfgang -9, Christian -9, Gitta +9, Schorsch +9	
+2026-12-26 22:20:00	Eingetragen	7		Sauspiel mit 3 Laufenden: Wolfgang -4, Christian +4, Gitta -4, Schorsch +4	
+2026-12-26 22:22:50	Eingetragen	8		Sauspiel: Wolfgang -1, Christian -1, Gitta +1, Schorsch +1	
+2026-12-26 22:25:08	Eingetragen	9		Sauspiel Schneider mit 3 Laufenden: Wolfgang -5, Christian -5, Gitta +5, Schorsch +5	
+2026-12-26 22:27:50	Eingetragen	10		Sauspiel: Wolfgang +1, Christian +1, Gitta -1, Schorsch -1	
+2026-12-26 22:31:01	Eingetragen	11		Sauspiel: Wolfgang -1, Christian +1, Gitta -1, Schorsch +1	
+2026-12-26 22:35:16	Eingetragen	12		Wenz von Schorsch: Wolfgang +2, Christian +2, Gitta +2, Schorsch -6	
+2026-12-26 22:37:35	Eingetragen	13		Sauspiel Schneider: Wolfgang +2, Christian -2, Gitta +2, Schorsch -2	
+2026-12-26 22:40:21	Eingetragen	14		Sauspiel: Wolfgang +1, Christian -1, Gitta -1, Schorsch +1	
+2026-12-26 22:42:34	Eingetragen	15		Sauspiel Schneider: Wolfgang +2, Christian -2, Gitta +2, Schorsch -2	
+2026-12-26 22:42:51	Zurückgenommen	15	Sauspiel Schneider: Wolfgang +2, Christian -2, Gitta +2, Schorsch -2		
+2026-12-26 22:43:22	Eingetragen	15		Sauspiel mit 3 Laufenden: Wolfgang +4, Christian -4, Gitta +4, Schorsch -4	
+2026-12-26 22:43:30	Zurückgenommen	15	Sauspiel mit 3 Laufenden: Wolfgang +4, Christian -4, Gitta +4, Schorsch -4		
+2026-12-26 22:43:39	Eingetragen	15		Sauspiel Schneider mit 3 Laufenden: Wolfgang +5, Christian -5, Gitta +5, Schorsch -5	
+2026-12-26 22:46:44	Eingetragen	16		Sauspiel: Wolfgang +1, Christian -1, Gitta +1, Schorsch -1	
+2026-12-26 22:49:31	Eingetragen	17		Sauspiel: Wolfgang -1, Christian +1, Gitta +1, Schorsch -1	
+2026-12-26 22:52:32	Eingetragen	18		Sauspiel: Wolfgang -1, Christian +1, Gitta -1, Schorsch +1	
+2026-12-26 22:55:20	Eingetragen	19		Sauspiel: Wolfgang +1, Christian +1, Gitta -1, Schorsch -1	
+2026-12-26 22:58:22	Eingetragen	20		Sauspiel: Wolfgang -1, Christian -1, Gitta +1, Schorsch +1	
+2026-12-26 23:01:15	Eingetragen	21		Sauspiel mit 3 Laufenden: Wolfgang -4, Christian -4, Gitta +4, Schorsch +4	
+2026-12-26 23:04:03	Eingetragen	22		Sauspiel: Wolfgang -1, Christian +1, Gitta +1, Schorsch -1	
+2026-12-26 23:07:17	Eingetragen	23		Solo Schneider von Wolfgang: Wolfgang +9, Christian -3, Gitta -3, Schorsch -3	
+2026-12-26 23:11:02	Eingetragen	24		Sauspiel: Wolfgang -1, Christian -1, Gitta +1, Schorsch +1	
+2026-12-26 23:13:47	Eingetragen	25		Sauspiel: Wolfgang +1, Christian -1, Gitta +1, Schorsch -1	
+2026-12-26 23:16:33	Eingetragen	26		Sauspiel: Wolfgang -1, Christian -1, Gitta +1, Schorsch +1	
+2026-12-26 23:19:56	Eingetragen	27		Sauspiel: Wolfgang +1, Christian +1, Gitta -1, Schorsch -1	
+2026-12-26 23:22:48	Eingetragen	28		Sauspiel: Wolfgang -1, Christian +1, Gitta -1, Schorsch +1	
+2026-12-26 23:27:56	Eingetragen	29		Wenz von Schorsch: Wolfgang +2, Christian +2, Gitta +2, Schorsch -6	
+2026-12-26 23:31:03	Eingetragen	30		Sauspiel: Wolfgang -1, Christian -1, Gitta +1, Schorsch +1	
+2026-12-26 23:33:58	Eingetragen	31		Sauspiel: Wolfgang -1, Christian -1, Gitta +1, Schorsch +1	
+2026-12-26 23:36:34	Eingetragen	32		Solo Schwarz von Schorsch: Wolfgang -4, Christian -4, Gitta -4, Schorsch +12	

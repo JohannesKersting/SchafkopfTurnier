@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Johannes K.	Wolfgang	Christian	Gitta
+1	Johannes K.	Sauspiel	Spiel	0			1	-1	-1	1
+2	Wolfgang	Sauspiel	Spiel	0			-1	1	1	-1
+3	Christian	Sauspiel	Spiel	0			-1	1	1	-1
+4	Gitta	Sauspiel	Spiel	6			7	7	-7	-7
+5	Johannes K.	Sauspiel	Spiel	0			1	-1	1	-1
+6	Wolfgang	Sauspiel	Schneider	0			-2	2	-2	2
+7	Christian	Sauspiel	Spiel	0			-1	1	1	-1
+8	Gitta	Sauspiel	Spiel	0			1	-1	1	-1
+9	Johannes K.	Sauspiel	Schwarz	0			3	3	-3	-3
+10	Wolfgang	Solo	Spiel	0	Wolfgang		2	-6	2	2
+11	Christian	Sauspiel	Spiel	0			-1	1	1	-1
+12	Gitta	Sauspiel	Spiel	0			1	-1	1	-1
+13	Johannes K.	Wenz	Spiel	0	Christian		-2	-2	6	-2
+14	Wolfgang	Sauspiel	Schneider	0			2	2	-2	-2
+15	Christian	Sauspiel	Spiel	0			1	-1	1	-1
+16	Gitta	Sauspiel	Spiel	3			4	-4	4	-4
+17	Johannes K.	Sauspiel	Spiel	0			1	1	-1	-1
+18	Wolfgang	Sauspiel	Spiel	3			-4	-4	4	4
+19	Christian	Solo	Schneider	0	Gitta	Gitta	-3	-3	-3	9
+20	Gitta	Sauspiel	Spiel	0			-1	1	1	-1
+21	Johannes K.	Wenz	Spiel	0	Wolfgang		-2	6	-2	-2
+22	Wolfgang	Sauspiel	Spiel	0			1	1	-1	-1
+23	Christian	Solo	Spiel	4	Wolfgang		6	-18	6	6
+24	Gitta	Wenz	Spiel	0	Wolfgang		-2	6	-2	-2
+25	Johannes K.	Sauspiel	Schneider	3			5	-5	-5	5
+26	Wolfgang	Sauspiel	Schwarz	4			7	-7	-7	7
+27	Christian	Sauspiel	Spiel	0			-1	1	1	-1
+28	Gitta	Sauspiel	Schwarz	3			6	6	-6	-6
+29	Johannes K.	Sauspiel	Schneider	0			2	-2	-2	2
+30	Wolfgang	Sauspiel	Schneider	0			2	-2	-2	2
+31	Christian	Sauspiel	Schneider	0			2	2	-2	-2
+32	Gitta	Solo	Spiel	0	Wolfgang		2	-6	2	2

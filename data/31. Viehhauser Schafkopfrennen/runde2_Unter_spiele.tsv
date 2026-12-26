@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Marie	Thomas K.	Matze	Tomml
+1	Marie	Solo	Spiel	3	Tomml	Tomml	-5	-5	-5	15
+2	Thomas K.	Sauspiel	Spiel	0			-1	1	-1	1
+3	Matze	Sauspiel	Schwarz	3			6	-6	6	-6
+4	Tomml	Sauspiel	Spiel	0			-1	-1	1	1
+5	Marie	Sauspiel	Schneider	3			5	5	-5	-5
+6	Thomas K.	Sauspiel	Spiel	0			-1	1	-1	1
+7	Matze	Sauspiel	Spiel	0			1	1	-1	-1
+8	Tomml	Sauspiel	Spiel	0			-1	1	1	-1
+9	Marie	Sauspiel	Spiel	0			-1	1	1	-1
+10	Thomas K.	Solo	Schwarz	5	Matze		-9	-9	27	-9
+11	Matze	Sauspiel	Spiel	0			1	1	-1	-1
+12	Tomml	Sauspiel	Spiel	0			1	-1	-1	1
+13	Marie	Sauspiel	Spiel	3			4	-4	4	-4
+14	Thomas K.	Sauspiel	Schwarz	5			8	-8	-8	8
+15	Matze	Sauspiel	Schneider	0			2	-2	2	-2
+16	Tomml	Sauspiel	Schneider	0			-2	2	2	-2
+17	Marie	Sauspiel	Spiel	0			1	-1	1	-1
+18	Thomas K.	Sauspiel	Spiel	0			-1	-1	1	1
+19	Matze	Sauspiel	Spiel	0			-1	1	-1	1
+20	Tomml	Sauspiel	Schneider	0			2	2	-2	-2
+21	Marie	Solo	Spiel	0	Matze		-2	-2	6	-2
+22	Thomas K.	Sauspiel	Spiel	0			1	-1	1	-1
+23	Matze	Sauspiel	Spiel	0			-1	1	-1	1
+24	Tomml	Sauspiel	Spiel	0			-1	-1	1	1
+25	Marie	Sauspiel	Spiel	0			-1	-1	1	1
+26	Thomas K.	Sauspiel	Spiel	0			-1	-1	1	1
+27	Matze	Sauspiel	Spiel	0			-1	-1	1	1
+28	Tomml	Sauspiel	Schneider	0			-2	2	-2	2
+29	Marie	Sauspiel	Schneider	0			-2	2	2	-2
+30	Thomas K.	Sauspiel	Schneider	0			2	-2	-2	2
+31	Matze	Sauspiel	Schneider	0			-2	-2	2	2
+32	Tomml	Solo	Spiel	0	Tomml		2	2	2	-6

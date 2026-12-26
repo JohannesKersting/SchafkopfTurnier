@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Wolfgang	Christian	Gitta	Schorsch
+1	Wolfgang	Sauspiel	Spiel	0			1	-1	-1	1
+2	Christian	Sauspiel	Schneider	0			2	-2	-2	2
+3	Gitta	Sauspiel	Schneider	0			2	-2	2	-2
+4	Schorsch	Wenz	Spiel	0	Wolfgang		6	-2	-2	-2
+5	Wolfgang	Sauspiel	Spiel	0			1	-1	-1	1
+6	Christian	Sauspiel	Schwarz	6			-9	-9	9	9
+7	Gitta	Sauspiel	Spiel	3			-4	4	-4	4
+8	Schorsch	Sauspiel	Spiel	0			-1	-1	1	1
+9	Wolfgang	Sauspiel	Schneider	3			-5	-5	5	5
+10	Christian	Sauspiel	Spiel	0			1	1	-1	-1
+11	Gitta	Sauspiel	Spiel	0			-1	1	-1	1
+12	Schorsch	Wenz	Spiel	0	Schorsch		2	2	2	-6
+13	Wolfgang	Sauspiel	Schneider	0			2	-2	2	-2
+14	Christian	Sauspiel	Spiel	0			1	-1	-1	1
+15	Gitta	Sauspiel	Schneider	3			5	-5	5	-5
+16	Schorsch	Sauspiel	Spiel	0			1	-1	1	-1
+17	Wolfgang	Sauspiel	Spiel	0			-1	1	1	-1
+18	Christian	Sauspiel	Spiel	0			-1	1	-1	1
+19	Gitta	Sauspiel	Spiel	0			1	1	-1	-1
+20	Schorsch	Sauspiel	Spiel	0			-1	-1	1	1
+21	Wolfgang	Sauspiel	Spiel	3			-4	-4	4	4
+22	Christian	Sauspiel	Spiel	0			-1	1	1	-1
+23	Gitta	Solo	Schneider	0	Wolfgang		9	-3	-3	-3
+24	Schorsch	Sauspiel	Spiel	0			-1	-1	1	1
+25	Wolfgang	Sauspiel	Spiel	0			1	-1	1	-1
+26	Christian	Sauspiel	Spiel	0			-1	-1	1	1
+27	Gitta	Sauspiel	Spiel	0			1	1	-1	-1
+28	Schorsch	Sauspiel	Spiel	0			-1	1	-1	1
+29	Wolfgang	Wenz	Spiel	0	Schorsch		2	2	2	-6
+30	Christian	Sauspiel	Spiel	0			-1	-1	1	1
+31	Gitta	Sauspiel	Spiel	0			-1	-1	1	1
+32	Schorsch	Solo	Schwarz	0	Schorsch		-4	-4	-4	12

@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Marie	Schorsch	Tomml	Thomas K.
+1	Marie	Sauspiel	Schneider	0			2	-2	-2	2
+2	Schorsch	Sauspiel	Schneider	3			5	-5	-5	5
+3	Tomml	Sauspiel	Schneider	0			2	2	-2	-2
+4	Thomas K.	Sauspiel	Spiel	0			1	-1	-1	1
+5	Marie	Sauspiel	Spiel	0			-1	1	-1	1
+6	Schorsch	Sauspiel	Schneider	0			2	-2	2	-2
+7	Tomml	Sauspiel	Schneider	0			2	2	-2	-2
+8	Thomas K.	Sauspiel	Spiel	0			-1	1	-1	1
+9	Marie	Sauspiel	Schneider	3			5	5	-5	-5
+10	Schorsch	Sauspiel	Schneider	0			-2	2	2	-2
+11	Tomml	Solo	Schneider	0	Tomml		-3	-3	9	-3
+12	Thomas K.	Solo	Spiel	4	Marie		18	-6	-6	-6
+13	Marie	Sauspiel	Spiel	0			1	-1	1	-1
+14	Schorsch	Sauspiel	Spiel	0			-1	1	1	-1
+15	Tomml	Sauspiel	Spiel	0			1	1	-1	-1
+16	Thomas K.	Sauspiel	Schneider	0			2	-2	2	-2
+17	Marie	Sauspiel	Spiel	3			4	4	-4	-4
+18	Schorsch	Sauspiel	Schwarz	5			8	-8	-8	8
+19	Tomml	Sauspiel	Spiel	0			1	1	-1	-1
+20	Thomas K.	Sauspiel	Schwarz	0			-3	-3	3	3
+21	Marie	Sauspiel	Schneider	0			2	2	-2	-2
+22	Schorsch	Sauspiel	Spiel	0			1	-1	1	-1
+23	Tomml	Sauspiel	Schneider	0			2	-2	2	-2
+24	Thomas K.	Wenz	Schwarz	0	Schorsch		-4	12	-4	-4
+25	Marie	Sauspiel	Spiel	0			-1	1	1	-1
+26	Schorsch	Sauspiel	Spiel	0			1	-1	1	-1
+27	Tomml	Sauspiel	Schneider	0			2	-2	2	-2
+28	Thomas K.	Sauspiel	Spiel	0			1	1	-1	-1
+29	Marie	Sauspiel	Spiel	0			1	-1	1	-1
+30	Schorsch	Sauspiel	Spiel	5			-6	6	-6	6
+31	Tomml	Solo	Spiel	0	Thomas K.		-2	-2	-2	6
+32	Thomas K.	Sauspiel	Spiel	0			1	-1	1	-1

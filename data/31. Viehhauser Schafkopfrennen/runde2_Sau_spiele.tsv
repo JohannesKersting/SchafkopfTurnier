@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Wasti	Jonas	Lonzo	Sepp E.
+1	Wasti	Sauspiel	Spiel	0			1	1	-1	-1
+2	Jonas	Sauspiel	Schneider	0			2	-2	2	-2
+3	Lonzo	Sauspiel	Schneider	0			-2	-2	2	2
+4	Sepp E.	Sauspiel	Spiel	0			1	1	-1	-1
+5	Wasti	Sauspiel	Spiel	0			-1	1	-1	1
+6	Jonas	Sauspiel	Spiel	0			1	-1	-1	1
+7	Lonzo	Sauspiel	Spiel	0			1	-1	1	-1
+8	Sepp E.	Sauspiel	Spiel	0			1	1	-1	-1
+9	Wasti	Solo	Spiel	0	Lonzo		-2	-2	6	-2
+10	Jonas	Sauspiel	Spiel	0			-1	-1	1	1
+11	Lonzo	Sauspiel	Spiel	3			4	-4	-4	4
+12	Sepp E.	Sauspiel	Schneider	0			2	2	-2	-2
+13	Wasti	Sauspiel	Schneider	4			6	-6	-6	6
+14	Jonas	Solo	Schneider	0	Sepp E.		-3	-3	-3	9
+15	Lonzo	Solo	Spiel	3	Sepp E.		-5	-5	-5	15
+16	Sepp E.	Sauspiel	Spiel	0			1	-1	1	-1
+17	Wasti	Sauspiel	Spiel	0			1	-1	1	-1
+18	Jonas	Sauspiel	Spiel	0			-1	1	1	-1
+19	Lonzo	Sauspiel	Spiel	0			1	-1	-1	1
+20	Sepp E.	Sauspiel	Schneider	3			5	5	-5	-5
+21	Wasti	Sauspiel	Spiel	0			-1	1	-1	1
+22	Jonas	Sauspiel	Spiel	0			-1	1	-1	1
+23	Lonzo	Solo	Schneider	3	Sepp E.		-6	-6	-6	18
+24	Sepp E.	Sauspiel	Schneider	3			-5	-5	5	5
+25	Wasti	Solo	Spiel	0	Jonas		2	-6	2	2
+26	Jonas	Sauspiel	Spiel	0			-1	1	-1	1
+27	Lonzo	Wenz	Spiel	4	Jonas		-6	18	-6	-6
+28	Sepp E.	Sauspiel	Schneider	4			-6	6	-6	6
+29	Wasti	Sauspiel	Spiel	0			1	-1	-1	1
+30	Jonas	Sauspiel	Spiel	3			4	-4	4	-4
+31	Lonzo	Sauspiel	Spiel	0			1	-1	1	-1
+32	Sepp E.	Sauspiel	Spiel	0			-1	1	-1	1

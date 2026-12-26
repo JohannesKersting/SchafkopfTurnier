@@ -1,0 +1,33 @@
+spiel	geber	spielart	stufe	laufende	spieler	herzsolo	Jonas	Sepp W.	Sepp E.	Johannes B.
+1	Jonas	Sauspiel	Spiel	0			-1	1	1	-1
+2	Sepp W.	Sauspiel	Spiel	0			-1	-1	1	1
+3	Sepp E.	Solo	Schneider	0	Sepp W.		-3	9	-3	-3
+4	Johannes B.	Solo	Spiel	3	Sepp W.		-5	15	-5	-5
+5	Jonas	Sauspiel	Spiel	0			-1	-1	1	1
+6	Sepp W.	Solo	Schneider	0	Sepp E.		-3	-3	9	-3
+7	Sepp E.	Sauspiel	Schneider	0			-2	2	-2	2
+8	Johannes B.	Sauspiel	Schwarz	4			7	-7	7	-7
+9	Jonas	Sauspiel	Spiel	0			-1	-1	1	1
+10	Sepp W.	Wenz	Schneider	2	Sepp E.		-5	-5	15	-5
+11	Sepp E.	Sauspiel	Schneider	0			2	-2	2	-2
+12	Johannes B.	Solo	Spiel	0	Jonas		6	-2	-2	-2
+13	Jonas	Sauspiel	Spiel	0			-1	1	1	-1
+14	Sepp W.	Sauspiel	Spiel	0			-1	1	-1	1
+15	Sepp E.	Sauspiel	Spiel	3			-4	4	4	-4
+16	Johannes B.	Sauspiel	Schneider	3			-5	-5	5	5
+17	Jonas	Sauspiel	Spiel	0			-1	-1	1	1
+18	Sepp W.	Sauspiel	Spiel	0			-1	1	-1	1
+19	Sepp E.	Sauspiel	Schneider	0			2	-2	2	-2
+20	Johannes B.	Solo	Spiel	0	Jonas	Jonas	6	-2	-2	-2
+21	Jonas	Wenz	Spiel	2	Sepp E.		4	4	-12	4
+22	Sepp W.	Sauspiel	Spiel	0			1	-1	-1	1
+23	Sepp E.	Sauspiel	Spiel	0			-1	1	-1	1
+24	Johannes B.	Sauspiel	Spiel	0			1	1	-1	-1
+25	Jonas	Sauspiel	Spiel	0			-1	-1	1	1
+26	Sepp W.	Sauspiel	Spiel	0			-1	-1	1	1
+27	Sepp E.	Solo	Spiel	0	Jonas		-6	2	2	2
+28	Johannes B.	Solo	Spiel	3	Jonas		-15	5	5	5
+29	Jonas	Sauspiel	Schneider	4			6	-6	-6	6
+30	Sepp W.	Sauspiel	Spiel	0			1	-1	-1	1
+31	Sepp E.	Sauspiel	Spiel	0			-1	1	1	-1
+32	Johannes B.	Sauspiel	Spiel	0			1	1	-1	-1
