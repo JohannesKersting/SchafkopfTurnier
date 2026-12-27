@@ -3,10 +3,13 @@
 import wertung
 from turnier import Turnier
 
+SPIELARTEN = ["sauspiel", "solo_eigen", "wenz_eigen", "solo_fremd", "wenz_fremd"]  # jedes Spiel zählt in genau einer
+
 
 def rangliste(turnier: Turnier) -> list[dict]:
     """Ein Eintrag pro Spieler, der schon an einem Tisch saß, sortiert und mit Rang.
-    Punkte sind Gewinn/Verlust gegenüber den Startpunkten."""
+    Punkte sind Gewinn/Verlust gegenüber den Startpunkten. Zusammengeworfene Spiele zählen weder als gewonnen
+    noch als verloren."""
     eintraege: dict[str, dict] = {}
     for runde in range(1, turnier.runden + 1):
         for tisch in turnier.tische:
@@ -22,6 +25,9 @@ def rangliste(turnier: Turnier) -> list[dict]:
                 eintrag["gesamt"] += ergebnis
                 for spiel in tr.spiele:
                     wertung.statistik_hinzufuegen(eintrag, name, spiel)
+    for eintrag in eintraege.values():
+        for ausgang in ("gewonnen", "verloren"):
+            eintrag[f"alle_{ausgang}"] = sum(eintrag[f"{art}_{ausgang}"] for art in SPIELARTEN)
     return wertung.raenge(list(eintraege.values()))
 
 

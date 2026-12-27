@@ -113,7 +113,7 @@ def rangliste_tabelle(turnier: Turnier):
     beendet = highlights.turnier_beendet(turnier, tischrunden)
     kopf = html.Thead(html.Tr(
         [html.Th("Rang"), html.Th("Name"), html.Th("Gesamt")] + [html.Th(f"Runde {r}") for r in runden] +
-        [html.Th([deko.farb_icon("herz"), " Herzsoli"]), html.Th("Sauspiele"),
+        [html.Th([deko.farb_icon("herz"), " Herzsoli"]), html.Th("Alle Spiele"), html.Th("Sauspiele"),
          html.Th("Farbsolo eigen"), html.Th("Wenz eigen"), html.Th("Farbsolo fremd"), html.Th("Wenz fremd")]
     ))
     zeilen = [html.Tr(
@@ -121,7 +121,7 @@ def rangliste_tabelle(turnier: Turnier):
          html.Td(html.Strong(deko.wert(e["gesamt"])))] +
         [html.Td(deko.wert(e["runden"][r]) if r in e["runden"] else "") for r in runden] +
         [html.Td(e["herzsoli"]),
-         html.Td(gew_verl(e, "sauspiel")), html.Td(gew_verl(e, "solo_eigen")), html.Td(gew_verl(e, "wenz_eigen")),
+         html.Td(gew_verl(e, "alle")), html.Td(gew_verl(e, "sauspiel")), html.Td(gew_verl(e, "solo_eigen")), html.Td(gew_verl(e, "wenz_eigen")),
          html.Td(gew_verl(e, "solo_fremd")), html.Td(gew_verl(e, "wenz_fremd"))]
     ) for e in eintraege]
     datum = turnier_datum(turnier)

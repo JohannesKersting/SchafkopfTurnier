@@ -21,7 +21,7 @@ SCHNEIDER_ODER_SCHWARZ = ("Schneider", "Schwarz")
 FARBEN = {
     "Siegerehrung": "herz",
     "Des kimmt an d'Wand!": "eichel", "Tout gspuit!": "gras", "Schwarz gspuit!": "schellen",
-    "Ein Spiel und ausgesorgt!": "herz", "Sternstunde": "eichel", "Geht auch alleine": "gras",
+    "All I do is win, win, win…": "gras", "Ein Spiel und ausgesorgt!": "herz", "Sternstunde": "eichel", "Geht auch alleine": "gras",
     "Solist": "herz", "Alle Unter!": "eichel", "On fire": "schellen", "Comeback": "eichel", "A Herz hot a jeder": "herz", "Läuft bei dir!": "gras",
     "Sauspiel-Profi": "schellen", "Dynamisches Duo": "herz", "„Spui ruhig dei Solo!“": "eichel",
     "Haifischbecken": "gras", "Zack, zack!": "schellen",
@@ -222,6 +222,10 @@ def highlights(turnier: Turnier) -> list[dict]:
     herzsoli = zaehle(lambda s, name, d: s["herzsolo"] == name)
     karten.append(_karte("A Herz hot a jeder", "Meiste Herzsoli gespielt", waehle(herzsoli),
                          spieler_eintrag(herzsoli)))
+
+    gespielt, siege = zaehle(lambda s, name, d: True), zaehle(lambda s, name, d: d > 0)
+    karten.append(_karte("All I do is win, win, win…", "Meiste Spiele insgesamt gewonnen", waehle(siege),
+                         lambda n: {"name": n, "wert": siege[n], "detail": f"von {gespielt[n]} Spielen"}))
 
     # --- Serien, über Rundengrenzen hinweg ---
     deltas = {name: [s["delta"][name] for s in spiele if name in s["delta"]] for name in namen}

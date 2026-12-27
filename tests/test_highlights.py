@@ -70,6 +70,7 @@ def test_highlights(turnier):
     assert k["Dynamisches Duo"] == [("A & C", 1, "Runde 1 · Ober")]
     assert k["Duo Infernale"] == [("B & D", 1, "Runde 1 · Ober")]
     assert k["Erzfeind"] == [("A → B", 75, "")]
+    assert k["All I do is win, win, win…"] == [("B", 2, "von 3 Spielen"), ("C", 2, "von 3 Spielen")]
     assert k["On fire"] == [("B", 2, "")]
     assert k["Pechsträhne"] == [("A", 2, ""), ("D", 2, "")]
     assert k["Keine Chance"] == [("A", 1, ""), ("C", 1, ""), ("D", 1, "")]
