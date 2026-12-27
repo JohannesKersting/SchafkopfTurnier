@@ -84,10 +84,17 @@ def gew_verl(eintrag: dict, schluessel: str):
             html.Span(verloren, className="negativ" if verloren else "")]
 
 
-def letztes_spiel_datum(turnier: Turnier) -> str | None:
-    """Datum der zuletzt geänderten Spieldatei, für den Ausdruck der Rangliste."""
-    zeiten = [os.path.getmtime(d) for d in glob.glob(os.path.join(glob.escape(turnier.pfad), "runde*_spiele.tsv"))]
-    return datetime.fromtimestamp(max(zeiten)).strftime("%d.%m.%Y") if zeiten else None
+def turnier_datum(turnier: Turnier) -> str | None:
+    """Tag des ersten eingetragenen Spiels, für den Ausdruck der Rangliste. Das erste, weil ein Turnier über
+    Mitternacht gehen kann. Ohne Protokoll (ältere Turniere) das Datum der ältesten Spieldatei, das beim Kopieren
+    allerdings verloren gehen kann."""
+    zeiten = [zeit for runde in range(1, turnier.runden + 1) for tisch in turnier.tische
+              if turnier.tischrunde(runde, tisch)
+              for zeit in highlights.spielzeiten(turnier.protokoll(runde, tisch)).values()]
+    if not zeiten:
+        dateien = glob.glob(os.path.join(glob.escape(turnier.pfad), "runde*_spiele.tsv"))
+        zeiten = [datetime.fromtimestamp(os.path.getmtime(d)) for d in dateien]
+    return min(zeiten).strftime("%d.%m.%Y") if zeiten else None
 
 
 def pokal(rang: int):
@@ -107,19 +114,19 @@ def rangliste_tabelle(turnier: Turnier):
     kopf = html.Thead(html.Tr(
         [html.Th("Rang"), html.Th("Name"), html.Th("Gesamt")] + [html.Th(f"Runde {r}") for r in runden] +
         [html.Th([deko.farb_icon("herz"), " Herzsoli"]), html.Th("Sauspiele"),
-         html.Th("Solo eigen"), html.Th("Solo fremd"), html.Th("Wenz eigen"), html.Th("Wenz fremd")]
+         html.Th("Farbsolo eigen"), html.Th("Wenz eigen"), html.Th("Farbsolo fremd"), html.Th("Wenz fremd")]
     ))
     zeilen = [html.Tr(
         [html.Td([e["rang"], pokal(e["rang"]) if beendet else None]), html.Td(e["name"]),
          html.Td(html.Strong(deko.wert(e["gesamt"])))] +
         [html.Td(deko.wert(e["runden"][r]) if r in e["runden"] else "") for r in runden] +
         [html.Td(e["herzsoli"]),
-         html.Td(gew_verl(e, "sauspiel")), html.Td(gew_verl(e, "solo_eigen")), html.Td(gew_verl(e, "solo_fremd")),
-         html.Td(gew_verl(e, "wenz_eigen")), html.Td(gew_verl(e, "wenz_fremd"))]
+         html.Td(gew_verl(e, "sauspiel")), html.Td(gew_verl(e, "solo_eigen")), html.Td(gew_verl(e, "wenz_eigen")),
+         html.Td(gew_verl(e, "solo_fremd")), html.Td(gew_verl(e, "wenz_fremd"))]
     ) for e in eintraege]
-    datum = letztes_spiel_datum(turnier)
+    datum = turnier_datum(turnier)
     return html.Div([
-        html.P(f"Stand vom {datum}" if datum else None, className="druck-datum"),  # nur im Ausdruck sichtbar
+        html.P(f"Turnier vom {datum}" if datum else None, className="druck-datum"),  # nur im Ausdruck sichtbar
         dbc.Table([kopf, html.Tbody(zeilen)], striped=True, hover=True, size="sm",
                   className="text-nowrap rangliste"),
         html.Small("Spiele: gewonnen / verloren. Eigen: selbst gespielt, fremd: als Gegenspieler. "
@@ -151,12 +158,12 @@ def namen_entzerren(enden: list[tuple[str, float]], abstand: float, unten: float
 
 
 def runden_trennung(fig, turnier: Turnier) -> None:
-    """Bei allen Runden: gestrichelte Grenzen, Rundenname oben."""
+    """Bei allen Runden: durchgezogene Grenzen, Rundenname oben."""
     n = turnier.spiele_pro_runde
     for r in range(1, turnier.runden + 1):
         von = (r - 1) * n
         if r > 1:
-            fig.add_vline(x=von, line=dict(color="#a8987a", width=1.5, dash="dash"), layer="below")
+            fig.add_vline(x=von, line=dict(color="#8a7a5c", width=2), layer="below")
         fig.add_annotation(x=von + n / 2, y=1, yref="paper", yanchor="bottom", showarrow=False,
                            text=f"Runde {r}", font=dict(family="Grenze Gotisch, serif", size=20, color="#2b2118"))
 
@@ -283,7 +290,11 @@ def verlauf_grafik(turnier: Turnier, runde: int, fenster: tuple[int, int] = (128
         dragmode=False if schmal else "zoom",  # am Handy soll Wischen die Seite bewegen
         uirevision=runde,  # Zoom bleibt bei Aktualisierung erhalten
     )
-    # Nur waagerechte Rasterlinien, senkrecht gliedern schon die Runden
+    # Senkrecht an jeder Zahl der x-Achse eine gestrichelte Linie, um Spiele leichter zuzuordnen. Nicht als Raster von
+    # Plotly, das läge an den Rundengrenzen über der durchgezogenen Linie
+    for x in ticks:
+        if x % n or x == x_ende:
+            fig.add_vline(x=x, line=dict(color="#ddd0b3", width=1, dash="4px,4px"), layer="below")
     fig.update_xaxes(showgrid=False, zeroline=False, title_font=TITEL_SCHRIFT, linecolor="#d8cbb0")
     fig.update_yaxes(gridcolor="#efe6d2", zeroline=False, title_font=TITEL_SCHRIFT, automargin=False)
     return fig

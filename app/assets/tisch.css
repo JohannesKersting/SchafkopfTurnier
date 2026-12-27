@@ -96,7 +96,7 @@
   line-height: 1.15;
 }
 
-/* Solo oder Wenz: quadratisch wie die Spielerkacheln, damit man sie gut trifft */
+/* Farbsolo oder Wenz: quadratisch wie die Spielerkacheln, damit man sie gut trifft */
 .soloart-knopf {
   aspect-ratio: 1;
   border-radius: 0.9rem;

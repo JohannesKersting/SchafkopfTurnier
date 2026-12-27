@@ -1,9 +1,10 @@
 """Reine Spiellogik: Punkte eines Spiels, Statistiken und Rangliste. Kein Dash, kein Datei-IO."""
 
 SAUSPIEL = "Sauspiel"
-SOLO = "Solo"
+SOLO = "Farbsolo"
 WENZ = "Wenz"
 ZUSAMMENGEWORFEN = "Zusammengeworfen"
+FRUEHERE_NAMEN = {"Solo": SOLO}  # So steht die Spielart in Dateien älterer Turniere
 
 STUFEN = ["Spiel", "Schneider", "Schwarz"]
 TOUT = "Tout"
@@ -24,7 +25,7 @@ def laufende_optionen(spielart: str) -> list[int]:
 
 
 def stufen(spielart: str) -> list[str]:
-    """Tout gibt es nur bei Solo und Wenz, Sie nur beim Solo."""
+    """Tout gibt es nur bei Farbsolo und Wenz, Sie nur beim Farbsolo."""
     return {SAUSPIEL: STUFEN, SOLO: STUFEN + [TOUT, SIE], WENZ: STUFEN + [TOUT]}[spielart]
 
 
@@ -82,7 +83,7 @@ def punkte_aenderungen(tarife: dict, spieler: list[str], gewinner: list[str], sp
     if stufe == SIE and solist not in gewinner:
         raise ValueError("Ein Sie kann man nicht verlieren.")
     if spielart == SOLO and solist in gewinner and laufende == SIE_LAUFENDE and stufe != SIE:
-        raise ValueError(f"Ein gewonnenes Solo mit {SIE_LAUFENDE} Laufenden ist ein Sie.")
+        raise ValueError(f"Ein gewonnenes Farbsolo mit {SIE_LAUFENDE} Laufenden ist ein Sie.")
     vorzeichen = 1 if solist in gewinner else -1
     return {s: vorzeichen * (3 * wert if s == solist else -wert) for s in spieler}
 
@@ -113,7 +114,7 @@ def statistik_hinzufuegen(statistik: dict, name: str, spiel: dict) -> None:
     if art == SAUSPIEL:
         statistik[f"sauspiel_{ergebnis}"] += 1
     elif art in (SOLO, WENZ):
-        statistik[f"{art.lower()}_{'eigen' if eigen else 'fremd'}_{ergebnis}"] += 1
+        statistik[f"{'solo' if art == SOLO else 'wenz'}_{'eigen' if eigen else 'fremd'}_{ergebnis}"] += 1
 
     if spiel["herzsolo"] == name:
         statistik["herzsoli"] += 1

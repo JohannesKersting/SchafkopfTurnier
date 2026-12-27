@@ -840,6 +840,14 @@ html.hl-offen {
   html, body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+    background: #fff;
+  }
+
+  /* Weiß statt Papierton und Streifen, das spart Tinte. Die Zeilen trennen feine Linien */
+  .rangliste {
+    --bs-table-bg: #fff;
+    --bs-table-striped-bg: #fff;
+    --bs-table-hover-bg: #fff;
   }
 
   .turnier-reiter {
@@ -878,6 +886,62 @@ html.hl-offen {
 
   .rangliste tr {
     break-inside: avoid;
+  }
+}
+
+/* --- Druckansicht im Admin (seiten/druck.py): Rangliste, Verlauf und Highlights auf eigenen Seiten --- */
+
+.druckseite .druck-datum {
+  display: block;
+  text-align: center;
+}
+
+.druckseite h2 {
+  text-align: center;
+  font-size: 1.8rem;
+  margin: 0 0 0.5rem;
+}
+
+.druck-teil {
+  margin-top: 3rem;
+}
+
+.druckseite .dash-graph {
+  margin: 0 auto;
+}
+
+.druckseite .highlight-raster > .spielkarte {
+  cursor: auto;
+  transform: none;
+}
+
+@media print {
+  .druck-leiste {
+    display: none;
+  }
+
+  .druckseite {
+    padding: 0;
+  }
+
+  .druck-teil {
+    break-before: page;
+    margin-top: 0;
+  }
+
+  .druckseite .highlight-raster {
+    column-width: auto;
+    column-count: 4;
+    column-gap: 0.75rem;
+    column-fill: auto; /* Spalten der Reihe nach füllen, ausgeglichene hängen eine leere Seite an */
+    padding: 0 3px;
+    font-size: 9pt;
+  }
+
+  .druckseite .highlight-raster > .spielkarte {
+    background: #fff;
+    box-shadow: none;
+    margin-bottom: 0.75rem;
   }
 }
 

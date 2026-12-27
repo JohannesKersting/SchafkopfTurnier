@@ -134,7 +134,7 @@ def formular(turnier: Turnier, tr, ui: dict) -> dict:
     form = {"gewinner": gewinner, "arten": arten, "spielart": spielart, "stufen": [], "laufende_optionen": [],
             "stufe": wertung.STUFEN[0], "laufende": 0, "herzsolo": False, "spiel": None, "fehler": None}
     if spielart is None:
-        form["fehler"] = "Bitte Solo oder Wenz wählen." if arten else "Bitte einen, zwei oder drei Gewinner wählen."
+        form["fehler"] = "Bitte Farbsolo oder Wenz wählen." if arten else "Bitte einen, zwei oder drei Gewinner wählen."
         return form
     if arten:
         form["stufen"] = [s for s in wertung.stufen(spielart) if s != wertung.SIE or len(gewinner) == 1]

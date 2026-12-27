@@ -34,12 +34,13 @@ import wertung  # noqa: E402
 TURNIER = "Schafkopfrennen"
 OBER = ["Sepp", "Resi", "Hans", "Vroni"]
 UNTER = ["Michl", "Kathi", "Franz", "Liesl"]
+SAU = ["Toni", "Maria", "Girgl", "Anni"]  # sitzen in Runde 1 noch nirgends
 
 
 def demo_turnier(data_dir: str) -> None:
     einstellungen.DATA_DIR = data_dir
-    turnier = t.Turnier(name=TURNIER, runden=2, spiele_pro_runde=8, startpunkte=100, tische=["Ober", "Unter"],
-                        spieler=OBER + UNTER, basis_url=BASIS)
+    turnier = t.Turnier(name=TURNIER, runden=2, spiele_pro_runde=8, startpunkte=100, tische=["Ober", "Unter", "Sau"],
+                        spieler=OBER + UNTER + SAU, basis_url=BASIS)
     turnier.erstellen()
     turnier = t.Turnier.laden(TURNIER)
 
@@ -138,11 +139,11 @@ def bilder_machen() -> None:
         handy = browser.new_context(**HANDY)
         seite = handy.new_page()
 
-        # Tisch anlegen: Runde 2 am Tisch Ober ist noch leer. Nur zwei Plätze, damit man sieht,
+        # Tisch anlegen: Der Tisch Sau ist in Runde 1 noch leer. Nur zwei Plätze, damit man sieht,
         # dass als Nächstes Platz 3 (unten rechts) dran ist
-        seite.goto(tisch_url("Ober", 2))
+        seite.goto(tisch_url("Sau", 1))
         seite.get_by_text("Wer sitzt am Tisch?").wait_for()
-        for i, name in enumerate(["Sepp", "Michl"]):
+        for i, name in enumerate(SAU[:2]):
             seite.locator(".kachel").nth(i).locator("button.dash-dropdown").click()
             seite.locator(".dash-dropdown-content [role=option]", has_text=name).click()
             if seite.locator(".dash-dropdown-content").count():
@@ -193,18 +194,18 @@ def bilder_machen() -> None:
         ])
         bild(seite, "sauspiel")
 
-        # Solo und Wenz eintragen: Schritte 1 bis 6, verteilt auf zwei Bilder
+        # Farbsolo und Wenz eintragen: Schritte 1 bis 6, verteilt auf zwei Bilder
         seite.goto(tisch_url("Unter", 2))
         knopf.wait_for()
         seite.locator("button.kachel", has_text="Hans").click()
         seite.get_by_text("1 Gewinner gewählt").wait_for()
         knopf.click()
-        seite.get_by_text("Solo oder Wenz?").wait_for()
+        seite.get_by_text("Farbsolo oder Wenz?").wait_for()
         seite.wait_for_timeout(400)
-        markieren(seite, [("[...document.querySelectorAll('p')].find(p => p.textContent === 'Solo oder Wenz?')",
+        markieren(seite, [("[...document.querySelectorAll('p')].find(p => p.textContent === 'Farbsolo oder Wenz?')",
                            1, "links")])
         bild(seite, "solo_oder_wenz")
-        seite.get_by_role("button", name="Solo", exact=True).click()
+        seite.get_by_role("button", name="Farbsolo", exact=True).click()
         seite.get_by_text("Laufende").wait_for()
         seite.get_by_role("button", name="3 (").click()
         seite.wait_for_timeout(400)

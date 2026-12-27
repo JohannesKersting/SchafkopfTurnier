@@ -60,7 +60,8 @@ def seite(pfad, adresse):
 
 
 @pytest.mark.parametrize("pfad", ["/admin", "/admin/Gr%C3%BC%C3%9F%20Gott/Ober/1",
-                                  "/admin/Gr%C3%BC%C3%9F%20Gott/protokoll"])
+                                  "/admin/Gr%C3%BC%C3%9F%20Gott/protokoll",
+                                  "/admin/Gr%C3%BC%C3%9F%20Gott/druck"])
 def test_admin_nur_lokal(pfad):
     assert fehler(seite(pfad, FREMD)) == zugriff.MELDUNG
     assert zugriff.MELDUNG not in str(seite(pfad, "127.0.0.1"))

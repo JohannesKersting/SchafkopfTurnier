@@ -148,3 +148,19 @@ def test_datenstand_aendert_sich_mit_dateien(turnier):
     assert nach_anlegen != vorher
     turnier.spiel_eintragen(tr, ["A", "B"], wertung.SAUSPIEL)
     assert turnier.datenstand() != nach_anlegen
+
+
+def test_aeltere_dateien_mit_solo(turnier):
+    """Vor der Umbenennung hieß das Farbsolo in den Dateien nur Solo."""
+    tr = turnier.tisch_anlegen(1, "Ober", ["A", "B", "C", "D"])
+    turnier.spiel_eintragen(tr, ["B"], wertung.SOLO, "Schneider", 3, herzsolo=True)
+    pfad = turnier.tisch_datei(1, "Ober", "spiele")
+    with open(pfad, encoding="utf-8") as f:
+        neu = f.read()
+    assert "\tFarbsolo\t" in neu
+    with open(pfad, "w", encoding="utf-8") as f:
+        f.write(neu.replace("Farbsolo", "Solo"))
+    tr = turnier.tischrunde(1, "Ober")
+    assert tr.spiele[0]["spielart"] == wertung.SOLO
+    turnier.spiel_eintragen(tr, ["A", "B"], wertung.SAUSPIEL)  # Weiterspielen geht
+    assert len(turnier.tischrunde(1, "Ober").spiele) == 2

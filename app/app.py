@@ -11,7 +11,7 @@ import qr
 import turnier as t
 import wlan
 import zugriff
-from seiten import admin, deko, korrektur, protokoll, tisch, turnier_seite
+from seiten import admin, deko, druck, korrektur, protokoll, tisch, turnier_seite
 
 server = flask.Flask(__name__)
 zugriff.callbacks_schuetzen(server)
@@ -44,7 +44,7 @@ def seite_anzeigen(pfad):
     """Eigenes Routing statt Dash Pages, damit Turnier- und Tischnamen mit Umlauten,
     Leerzeichen oder Emojis sauber aus der URL dekodiert werden. Tischseiten: /<Turnier>/<Tisch>/<Runde>,
     die Korrektur dazu liegt unter /admin/<Turnier>/<Tisch>/<Runde>,
-    das Protokoll aller Tische unter /admin/<Turnier>/protokoll."""
+    das Protokoll aller Tische unter /admin/<Turnier>/protokoll, die Druckansicht unter /admin/<Turnier>/druck."""
     teile = [unquote(teil) for teil in (pfad or "/").strip("/").split("/") if teil]
     if not teile:
         return startseite()
@@ -62,6 +62,8 @@ def seite_anzeigen(pfad):
         return turnier_seite.layout(turnier)
     if ist_admin and teile[1:] == ["protokoll"]:
         return protokoll.layout(turnier)
+    if ist_admin and teile[1:] == ["druck"]:
+        return druck.layout(turnier)
     if len(teile) == 3:
         if teile[1] not in turnier.tische:
             return nicht_gefunden(f"Tisch '{teile[1]}' gibt es in {turnier.name} nicht.")

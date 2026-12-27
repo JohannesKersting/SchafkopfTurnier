@@ -125,7 +125,7 @@ def test_reihenfolge_wie_in_farben(turnier):
     assert titel[-1] == "Warum spiel ich eigentlich mit?"
 
 
-def test_sternstunde_zaehlt_ueber_runden_und_mitten_in_der_runde(turnier):
+def test_sternstunde_zaehlt_mitten_in_der_runde(turnier):
     """Höchster Stand mitten in der Runde zählt, auch wenn die Runde schlechter endet."""
     turnier.letztes_spiel_entfernen(turnier.tischrunde(1, "Ober"))
     turnier.letztes_spiel_entfernen(turnier.tischrunde(1, "Ober"))
@@ -171,3 +171,62 @@ def test_leeres_turnier(tmp_path, monkeypatch):
     t.Turnier(name="Leer", runden=2, spiele_pro_runde=3, startpunkte=0, tische=["x"],
               spieler=list("ABCD")).erstellen()
     assert highlights.highlights(t.Turnier.laden("Leer")) == []
+
+
+def test_sternstunde_je_runde_achterbahn_ueber_das_turnier(tmp_path, monkeypatch):
+    monkeypatch.setattr(einstellungen, "DATA_DIR", str(tmp_path))
+    t.cache_leeren()
+    t.Turnier(name="S", runden=2, spiele_pro_runde=2, startpunkte=100, tische=["Ober"], spieler=list("ABCD"),
+              tarife=TARIFE).erstellen()
+    turnier = t.Turnier.laden("S")
+    for runde, gewinner in [(1, (["A"], ["A"])), (2, (["B"], ["A"]))]:
+        turnier.tisch_anlegen(runde, "Ober", list("ABCD"))
+        for g in gewinner:
+            turnier.spiel_eintragen(turnier.tischrunde(runde, "Ober"), g, wertung.WENZ)
+    # A: Runde 1 +60, +120, Runde 2 -20, +40. Über das Turnier wären es am Ende +160
+    assert karten(turnier)["Sternstunde"] == [("A", 120, "Runde 1 · Ober · Spiel 2")]
+    # Der Absturz von A geht über die Rundengrenze, B steht nach -40 aus Runde 1 kurz bei +20
+    assert karten(turnier)["Achterbahn"] == [("A", 20, "von +120 auf +100"), ("B", 20, "von +20 auf +0")]
+
+
+def test_rock_bottom_je_runde(turnier):
+    # A: +10, -50, -110
+    assert karten(turnier)["Rock Bottom"] == [("A", -110, "Runde 1 · Ober · Spiel 3")]
+
+
+def eintrag(zeit, spiel, aktion="Eingetragen"):
+    return {"zeit": f"2026-12-26 {zeit}", "aktion": aktion, "spiel": str(spiel)}
+
+
+def test_spieltempo():
+    eintraege = [eintrag("19:00:00", "", "Angelegt"), eintrag("19:10:00", 1), eintrag("19:13:00", 2),
+                 eintrag("19:13:30", 2, "Zurückgenommen"), eintrag("19:14:00", 2), eintrag("19:16:00", 3)]
+    assert highlights.spieltempo(eintraege) == (3, 6)  # ohne das Warten vor dem ersten Spiel
+    # Nach Rundenende gelöscht und neu eingetragen: ändert nichts
+    assert highlights.spieltempo(eintraege + [eintrag("22:00:00", 3)]) == (3, 6)
+    # Tisch zurückgesetzt: nur der neue Anlauf zählt
+    neu = [eintrag("20:00:00", "", "Angelegt"), eintrag("20:05:00", 1), eintrag("20:07:00", 2)]
+    assert highlights.spieltempo(eintraege + neu) == (2, 2)
+    assert highlights.spieltempo([]) is None and highlights.spieltempo(eintraege[:2]) is None
+    assert highlights.spieltempo([eintrag("kaputt", 1), eintrag("19:00:00", 2)]) is None
+
+
+def test_schnellster_und_langsamster_tisch(tmp_path, monkeypatch):
+    monkeypatch.setattr(einstellungen, "DATA_DIR", str(tmp_path))
+    t.cache_leeren()
+    t.Turnier(name="Z", runden=1, spiele_pro_runde=2, startpunkte=0, tische=["Ober", "Sau"],
+              spieler=list("ABCDEFGH")).erstellen()
+    turnier = t.Turnier.laden("Z")
+    protokolle = {"Ober": [eintrag("19:00:00", 1), eintrag("19:02:30", 2)],
+                  "Sau": [eintrag("19:00:00", 1), eintrag("19:04:00", 2)]}
+    monkeypatch.setattr(t.Turnier, "protokoll", lambda self, runde, tisch: protokolle[tisch])
+    for tisch, spieler in [("Ober", "ABCD"), ("Sau", "EFGH")]:
+        turnier.tisch_anlegen(1, tisch, list(spieler))
+    for tisch, spieler, anzahl in [("Ober", "ABCD", 2), ("Sau", "EFGH", 1)]:
+        for _ in range(anzahl):
+            turnier.spiel_eintragen(turnier.tischrunde(1, tisch), list(spieler[:2]), wertung.SAUSPIEL)
+    assert "Zack, zack!" not in karten(turnier)  # Sau spielt noch
+    turnier.spiel_eintragen(turnier.tischrunde(1, "Sau"), ["E", "F"], wertung.SAUSPIEL)
+    k = karten(turnier)
+    assert k["Zack, zack!"] == [("Ober (A, B, C, D)", 2.5, "Runde 1 · insgesamt 2 Minuten")]
+    assert k["„Host as boid?“"] == [("Sau (E, F, G, H)", 4, "Runde 1 · insgesamt 4 Minuten")]

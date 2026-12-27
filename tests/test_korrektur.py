@@ -93,8 +93,8 @@ def test_protokoll(turnier):
     assert [(e["aktion"], e["spiel"]) for e in eintraege] == [
         ("Angelegt", ""), ("Eingetragen", "1"), ("Eingetragen", "2"), ("Eingetragen", "3"),
         ("Geändert", "2"), ("Gelöscht", "1"), ("Eingefügt", "1"), ("Zurückgenommen", "3")]
-    assert eintraege[4]["vorher"] == "Solo von C: A -2, B -2, C +6, D -2"
-    assert eintraege[4]["nachher"] == "Solo von C mit 3 Laufenden (Herzsolo): A -5, B -5, C +15, D -5"
+    assert eintraege[4]["vorher"] == "Farbsolo von C: A -2, B -2, C +6, D -2"
+    assert eintraege[4]["nachher"] == "Farbsolo von C mit 3 Laufenden (Herzsolo): A -5, B -5, C +15, D -5"
     assert eintraege[4]["grund"] == "ver- tippt"
 
 
@@ -123,7 +123,7 @@ def test_leerer_dialog_ist_unvollstaendig(turnier):
     ui, tr = geoeffnet(turnier, "einfuegen"), stand(turnier)
     assert ui["nr"] == 3 and korrektur.formular(turnier, tr, ui)["spiel"] is None
     korrektur.auswahl_aendern(turnier, tr, ui, "gewinner", "A")
-    assert "Solo oder Wenz" in korrektur.formular(turnier, tr, ui)["fehler"]
+    assert "Farbsolo oder Wenz" in korrektur.formular(turnier, tr, ui)["fehler"]
     korrektur.auswahl_aendern(turnier, tr, ui, "spielart", SOLO)
     korrektur.auswahl_aendern(turnier, tr, ui, "laufende", 8)  # wählt das Sie mit
     assert korrektur.formular(turnier, tr, ui)["spiel"]["stufe"] == wertung.SIE

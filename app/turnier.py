@@ -519,6 +519,7 @@ def _spiele_pruefen(zeilen: list[list[str]]) -> tuple[list[str], list[dict]]:
         spiel = dict(zip(SPIELE_SPALTEN, zeile[:n]))
         if len(punkte) != 4:
             raise ValueError(f"Bei Spiel {nr} fehlen Spalten oder es sind zu viele.")
+        spiel["spielart"] = wertung.FRUEHERE_NAMEN.get(spiel["spielart"], spiel["spielart"])
         if spiel["spielart"] not in [*wertung.LAUFENDE, wertung.ZUSAMMENGEWORFEN]:
             raise ValueError(f"Bei Spiel {nr} gibt es die Spielart '{spiel['spielart']}' nicht.")
         try:

@@ -7,7 +7,7 @@ Alle Daten liegen als Dateien in `data/`, eine Datenbank gibt es nicht.
 
 ```bash
 conda env create -f environment.yaml
-conda activate SchafkopfTunier
+conda activate SchafkopfTurnier
 python app/app.py
 ```
 
@@ -21,6 +21,7 @@ sich das anpassen, mit `BACKUP_DIR` ein zusätzlicher Backup-Ort wie ein USB-Sti
 | `/admin` | Turniere anlegen, QR-Codes neu erzeugen und drucken, Cache leeren |
 | `/admin/<Turnier>/<Tisch>/<Runde>` | Spiele eines Tisches ändern, einfügen und löschen, dazu sein Protokoll |
 | `/admin/<Turnier>/protokoll` | Protokoll aller Tische, chronologisch oder nach Tisch, auf Wunsch nur Korrekturen |
+| `/admin/<Turnier>/druck` | Rangliste, Verlauf über alle Runden und Highlights zum Drucken (A4 quer) |
 | `/<Turnier>` | Bildschirmansicht: Anleitung, Tische (Karte antippen zeigt ihren QR-Code, Code antippen vergrößert ihn), Punkteverlauf, Rangliste, Highlights |
 | `/<Turnier>/<Tisch>/<Runde>` | Handyansicht für einen Tisch in einer Runde, erreichbar über den QR-Code |
 
@@ -81,13 +82,13 @@ Beides liest die App unter Linux per `nmcli` bei jedem Aufruf neu aus und speich
 
 ## Wertung
 
-Ein Spiel kostet jeden Gegenspieler Grundtarif (Sauspiel oder Solo/Wenz) plus je Schneider-Stufe und
-Laufendem den eingestellten Tarif. Beim Solo bekommt bzw. zahlt der Solist das Dreifache.
+Ein Spiel kostet jeden Gegenspieler Grundtarif (Sauspiel oder Farbsolo/Wenz) plus je Schneider-Stufe und
+Laufendem den eingestellten Tarif. Bei Farbsolo und Wenz bekommt bzw. zahlt der Solist das Dreifache.
 
-- **Tout** (Solo, Wenz): `Tout-Faktor × (Grundtarif + Laufende)`, Schneider und Schwarz zählen nicht extra.
-- **Sie** (nur Solo, immer gewonnen): `Sie-Faktor × (Grundtarif + 8 Laufende)`.
+- **Tout** (Farbsolo, Wenz): `Tout-Faktor × (Grundtarif + Laufende)`, Schneider und Schwarz zählen nicht extra.
+- **Sie** (nur Farbsolo, immer gewonnen): `Sie-Faktor × (Grundtarif + 8 Laufende)`.
 
-Die Faktoren (Standard 2 und 4) werden beim Erstellen des Turniers festgelegt. Ein gewonnenes Solo mit allen
+Die Faktoren (Standard 2 und 4) werden beim Erstellen des Turniers festgelegt. Ein gewonnenes Farbsolo mit allen
 8 Laufenden ist immer ein Sie, die Eingabe am Tisch wählt das eine automatisch mit dem anderen aus.
 
 ## Dateien

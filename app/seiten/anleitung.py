@@ -103,10 +103,10 @@ def regeln(turnier: Turnier) -> list:
                 tarif_zeile("Schneider / Schwarz", f"+{tarife['schneider']} / +{2 * tarife['schneider']}"),
                 tarif_zeile("Laufende", f"je +{tarife['laufende']}", "Sauspiel und Farbsolo ab 3, Wenz ab 2"),
                 tarif_zeile("Tout", f"×{tarife['tout']}",
-                            f"Solo oder Wenz mit allen Stichen angesagt. Grundtarif und Laufende zählen "
+                            f"Farbsolo oder Wenz mit allen Stichen angesagt. Grundtarif und Laufende zählen "
                             f"{tarife['tout']}-fach, Schneider und Schwarz nicht extra."),
                 tarif_zeile("Sie", f"×{tarife['sie']}",
-                            "Alle Ober und Unter auf einer Hand, zählt als Solo. "
+                            "Alle Ober und Unter auf einer Hand, zählt als Farbsolo. "
                             f"Grundtarif und 8 Laufende zählen {tarife['sie']}-fach."),
             ]), className="tarif-tabelle"),
             html.P("Aufstellen, Stoß und Re macht jeder Tisch selbst aus. Sie zählen nicht in die Turnierwertung.",
@@ -138,8 +138,8 @@ def bedienung(turnier: Turnier) -> list:
             html.P("Nach jedem Spiel die Gewinner antippen, dann „Punkte eintragen“."),
         ], teil=teil, rechts=ausschnitte(
             ("gewinner_sauspiel", "2 Gewinner", "Sauspiel"),
-            ("gewinner_solo", "1 Gewinner", "Solo oder Wenz gewonnen"),
-            ("gewinner_verloren", "3 Gewinner", "Solo oder Wenz verloren"),
+            ("gewinner_solo", "1 Gewinner", "Farbsolo oder Wenz gewonnen"),
+            ("gewinner_verloren", "3 Gewinner", "Farbsolo oder Wenz verloren"),
         )),
         folie("Sauspiel eintragen", "gras", [
             html.Ul([
@@ -150,9 +150,9 @@ def bedienung(turnier: Turnier) -> list:
                 html.Li([marke(4), html.Strong("Bestätigen")]),
             ], className="marken-liste"),
         ], ["sauspiel"], teil),
-        folie("Solo und Wenz eintragen", "herz", [
+        folie("Farbsolo und Wenz eintragen", "herz", [
             html.Ul([
-                html.Li([marke(1), html.Strong("Solo"), " oder ", html.Strong("Wenz"), " wählen"]),
+                html.Li([marke(1), html.Strong("Farbsolo"), " oder ", html.Strong("Wenz"), " wählen"]),
                 html.Li([marke(2), "Bei Bedarf ", html.Strong("Schneider, Schwarz, Tout"), " oder ",
                          html.Strong("Sie"), " wählen"]),
                 html.Li([marke(3), html.Strong("Laufende"), " wählen, auch wenn die Gegenspieler sie hatten"]),

@@ -170,7 +170,7 @@ def spiel_ansicht(turnier: Turnier, tr, ui: dict):
         teile += frage(ui["frage"], tr)
     elif phase == "soloart":
         teile.append(html.Div([
-            html.P("Solo oder Wenz?", className="text-center fw-bold mt-3"),
+            html.P("Farbsolo oder Wenz?", className="text-center fw-bold mt-3"),
             html.Div([btn(art, "spielart", art, color="primary", className="soloart-knopf")
                       for art in wertung.moegliche_spielarten(len(auswahl))], className="kachel-raster"),
             btn("Abbrechen", "abbrechen", color="secondary", outline=True, className="w-100 mt-2"),
@@ -418,7 +418,7 @@ def spiel_zuruecknehmen(turnier: Turnier, tr) -> str:
 
 
 def sie_gekoppelt(ui: dict, geaendert: str) -> None:
-    """Bei einem gewonnenen Solo gehören Sie und alle 8 Laufenden zusammen: Wählt man das eine,
+    """Bei einem gewonnenen Farbsolo gehören Sie und alle 8 Laufenden zusammen: Wählt man das eine,
     folgt das andere. Wählt man eines davon wieder ab, fällt auch das andere weg."""
     if ui["spielart"] != wertung.SOLO or len(ui["auswahl"]) != 1:
         return

@@ -58,3 +58,14 @@ def test_ausgeblendete_spieler_fehlen_ganz(tmp_path, monkeypatch):
     assert [linie.name for linie in fig.data] == ["B", "D"]
     assert [a.text[0] for a in fig.layout.annotations] == ["B", "D"]
     assert not ts.verlauf_grafik(turnier, 1, ausgeblendet=set("ABCD")).data
+
+
+def test_senkrechte_linien_und_rundengrenze(tmp_path, monkeypatch):
+    monkeypatch.setattr(einstellungen, "DATA_DIR", str(tmp_path))
+    t.cache_leeren()
+    t.Turnier(name="V", runden=2, spiele_pro_runde=4, startpunkte=0, tische=["Ober"], spieler=list("ABCD")).erstellen()
+    turnier = t.Turnier.laden("V")
+    turnier.tisch_anlegen(1, "Ober", list("ABCD"))
+    senkrecht = {s.x0: s.line.dash for s in ts.verlauf_grafik(turnier, 0).layout.shapes if s.type == "line" and s.x0 == s.x1}
+    assert senkrecht.pop(4) is None  # die Grenze ist durchgezogen
+    assert sorted(senkrecht) == [1, 2, 3, 5, 6, 7, 8] and set(senkrecht.values()) == {"4px,4px"}

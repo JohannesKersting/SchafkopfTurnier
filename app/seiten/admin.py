@@ -82,6 +82,8 @@ def turnier_eintraege():
             tisch_links(turnier, "Tischseiten", f"/{quote(name)}"),
             tisch_links(turnier, "Spiele korrigieren", f"/admin/{quote(name)}"),
             html.Div(html.A("Protokoll aller Tische", href=f"/admin/{quote(name)}/protokoll"), className="small mt-1"),
+            html.Div(html.A("Rangliste, Verlauf und Highlights drucken", href=f"/admin/{quote(name)}/druck"),
+                     className="small mt-1"),
             qr_adresse(turnier, aktuell),
             html.Div([
                 dbc.Button("QR-Codes neu erzeugen", id={"type": "admin-qr", "turnier": name},
@@ -170,7 +172,7 @@ def turnier_formular():
         ]),
         dbc.Row([
             zahl("Sauspiel", "admin-tarif_sauspiel", t.STANDARD_TARIFE["sauspiel"]),
-            zahl("Solo / Wenz", "admin-tarif_solo", t.STANDARD_TARIFE["solo"]),
+            zahl("Farbsolo / Wenz", "admin-tarif_solo", t.STANDARD_TARIFE["solo"]),
             zahl("Schneider-Stufe", "admin-tarif_schneider", t.STANDARD_TARIFE["schneider"], minimum=0),
             zahl("Pro Laufendem", "admin-tarif_laufende", t.STANDARD_TARIFE["laufende"], minimum=0),
             zahl("Tout ×", "admin-tarif_tout", t.STANDARD_TARIFE["tout"]),

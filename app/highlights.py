@@ -4,6 +4,7 @@ Jede Karte ist ein Dict {titel, erklaerung, farbe, eintraege, vorzeichen, einhei
 {name, wert, detail}, bei der Siegerehrung zusätzlich rang. Teilen sich mehr als MAX_EINTRAEGE den Bestwert, entfällt die Karte."""
 
 from collections import Counter, defaultdict
+from datetime import datetime
 
 import auswertung
 import wertung
@@ -23,10 +24,11 @@ FARBEN = {
     "Ein Spiel und ausgesorgt!": "herz", "Sternstunde": "eichel", "Geht auch alleine": "gras",
     "Solist": "herz", "Alle Unter!": "eichel", "On fire": "schellen", "Comeback": "eichel", "A Herz hot a jeder": "herz", "Läuft bei dir!": "gras",
     "Sauspiel-Profi": "schellen", "Dynamisches Duo": "herz", "„Spui ruhig dei Solo!“": "eichel",
-    "Haifischbecken": "gras",
+    "Haifischbecken": "gras", "Zack, zack!": "schellen",
     "Erzfeind": "eichel", "Das war teuer": "herz", "Zu hoch gepokert": "gras", "„Muas ma spuin“": "schellen",
+    "Rock Bottom": "herz",
     "Pechsträhne": "eichel", "Achterbahn": "schellen", "Duo Infernale": "herz", "Keine Chance": "gras",
-    "Nächstes Mal ein Bier weniger…": "schellen", "Kaffeekränzchen": "eichel",
+    "Nächstes Mal ein Bier weniger…": "schellen", "Kaffeekränzchen": "eichel", "„Host as boid?“": "gras",
     "Warum spiel ich eigentlich mit?": "herz",
 }
 
@@ -72,6 +74,33 @@ def _karte(titel: str, erklaerung: str, sieger: list | None, eintrag, vorzeichen
             "vorzeichen": vorzeichen, "einheit": einheit}
 
 
+def spielzeiten(eintraege: list[dict]) -> dict[int, datetime]:
+    """Wann welches Spiel eingetragen wurde, aus dem Protokoll eines Tisches."""
+    zeiten: dict[int, datetime] = {}
+    for e in eintraege:
+        if e["aktion"] == "Angelegt":
+            zeiten = {}  # Tisch wurde zurückgesetzt und neu begonnen
+        elif e["aktion"] == "Eingetragen":
+            try:
+                # Der erste Eintrag zählt: Eine Korrektur nach Rundenende macht den Tisch nicht langsamer
+                zeiten.setdefault(int(e["spiel"]), datetime.fromisoformat(e["zeit"]))
+            except ValueError:
+                continue  # von Hand bearbeitete Zeile
+    return zeiten
+
+
+def spieltempo(eintraege: list[dict]) -> tuple[float, float] | None:
+    """(Minuten pro Spiel, Minuten insgesamt) aus dem Protokoll eines Tisches, vom ersten bis zum letzten
+    eingetragenen Spiel. Die Zeit vor dem ersten Eintrag zählt nicht, da warten oft noch alle auf den Beginn.
+    None, wenn das Protokoll fehlt oder zu wenig hergibt."""
+    zeiten = spielzeiten(eintraege)
+    if len(zeiten) < 2:
+        return None
+    erstes, letztes = min(zeiten), max(zeiten)
+    minuten = (zeiten[letztes] - zeiten[erstes]).total_seconds() / 60
+    return (minuten / (letztes - erstes), minuten) if minuten > 0 else None
+
+
 def turnier_beendet(turnier: Turnier, tischrunden: list) -> bool:
     """Jede Runde hat mindestens einen Tisch und alle angelegten Tische sind fertig. Spieler dürfen
     Runden aussetzen, wenn mehr Spieler als Plätze da sind."""
@@ -115,21 +144,33 @@ def highlights(turnier: Turnier) -> list[dict]:
 
     karten.append(_karte("Ein Spiel und ausgesorgt!", "Meiste Punkte in einem einzelnen Spiel gewonnen",
                          waehle(einzel), einzel_eintrag, vorzeichen=True))
-    # Zwischenstände über das ganze Turnier. Sternstunde: höchster Stand, je Spieler das erste Mal, dass er
-    # erreicht wurde. Achterbahn: tiefster Fall von einem Zwischenhoch über dem Startwert.
-    stand, hoechst, absturz = dict.fromkeys(namen, 0), {}, {}
+    # Zwischenstände. Sternstunde und Rock Bottom: höchster und tiefster Stand innerhalb einer Runde, jede
+    # beginnt bei 0, je Spieler das erste Mal, dass er erreicht wurde. Achterbahn: tiefster Fall von einem Zwischenhoch über dem Startwert, über das
+    # ganze Turnier.
+    runden_stand, sternstunde, tiefpunkt = defaultdict(int), {}, {}
+    stand, hoch, absturz = dict.fromkeys(namen, 0), dict.fromkeys(namen, 0), {}
     for i, s in enumerate(spiele):
         for name, d in s["delta"].items():
+            runden_stand[(name, s["runde"])] += d
+            in_runde = runden_stand[(name, s["runde"])]
+            if name not in sternstunde or in_runde > sternstunde[name][0]:
+                sternstunde[name] = (in_runde, i)
+            if name not in tiefpunkt or in_runde < tiefpunkt[name][0]:
+                tiefpunkt[name] = (in_runde, i)
             stand[name] += d
-            if name not in hoechst or stand[name] > hoechst[name][0]:
-                hoechst[name] = (stand[name], i)
-            hoch = hoechst[name][0]
-            if hoch > 0 and hoch - stand[name] > absturz.get(name, (0,))[0]:
-                absturz[name] = (hoch - stand[name], hoch, stand[name])
-    karten.append(_karte("Sternstunde", "Höchster Zwischenstand im ganzen Turnier",
-                         waehle({n: w for n, (w, _) in hoechst.items()}),
-                         lambda n: {"name": n, "wert": hoechst[n][0], "detail": _spiel_detail(spiele[hoechst[n][1]])},
+            hoch[name] = max(hoch[name], stand[name])
+            if hoch[name] > 0 and hoch[name] - stand[name] > absturz.get(name, (0,))[0]:
+                absturz[name] = (hoch[name] - stand[name], hoch[name], stand[name])
+
+    def stand_eintrag(staende):
+        return lambda n: {"name": n, "wert": staende[n][0], "detail": _spiel_detail(spiele[staende[n][1]])}
+
+    karten.append(_karte("Sternstunde", "Höchster Zwischenstand in einer Runde",
+                         waehle({n: w for n, (w, _) in sternstunde.items()}), stand_eintrag(sternstunde),
                          vorzeichen=True))
+    karten.append(_karte("Rock Bottom", "Tiefster Zwischenstand in einer Runde",
+                         waehle({n: w for n, (w, _) in tiefpunkt.items() if w < 0}, groesste=False),
+                         stand_eintrag(tiefpunkt), vorzeichen=True))
 
     karten.append(_karte("Das war teuer", "Meiste Punkte in einem einzelnen Spiel verloren",
                          waehle({k: d for k, d in einzel.items() if d < 0}, groesste=False), einzel_eintrag,
@@ -274,6 +315,22 @@ def highlights(turnier: Turnier) -> list[dict]:
         karten.append(_karte("Kaffeekränzchen",
                              "Tisch, an dem in einer Runde die wenigsten Punkte den Besitzer wechselten",
                              waehle(umsatz, groesste=False), tisch_eintrag(umsatz)))
+
+    # Nur Runden, in denen alle fertig sind, sonst wäre der langsamste Tisch der, der noch gar nicht dabei ist
+    laufend = {tr.runde for tr in tischrunden if not turnier.runde_beendet(tr)}
+    tempo = {(tr.runde, tr.tisch): wert for tr in tischrunden if tr.runde not in laufend
+             if (wert := spieltempo(turnier.protokoll(tr.runde, tr.tisch)))}
+
+    def tempo_eintrag(k):
+        return {"name": f"{k[1]} ({', '.join(sitzordnung[k])})", "wert": tempo[k][0],
+                "detail": f"Runde {k[0]} · insgesamt {round(tempo[k][1])} Minuten"}
+
+    if len(tempo) > 1:
+        pro_spiel = {k: w for k, (w, _) in tempo.items()}
+        karten.append(_karte("Zack, zack!", "Schnellster Tisch in einer Runde, Zeit pro Spiel",
+                             waehle(pro_spiel, groesste=False), tempo_eintrag, einheit=" Min"))
+        karten.append(_karte("„Host as boid?“", "Langsamster Tisch in einer Runde, Zeit pro Spiel",
+                             waehle(pro_spiel), tempo_eintrag, einheit=" Min"))
 
     if beendet:
         # Siegerehrung: die ersten drei Ränge, bei Gleichstand auch mehr Spieler

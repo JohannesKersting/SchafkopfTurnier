@@ -1,4 +1,4 @@
-name: SchafkopfTunier
+name: SchafkopfTurnier
 channels:
   - conda-forge
   - nodefaults
